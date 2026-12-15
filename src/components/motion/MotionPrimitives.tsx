@@ -6,8 +6,9 @@ import {
   useMotionValue,
   useReducedMotion,
   useInView,
+  animate,
 } from 'framer-motion';
-import { useRef, type ReactNode, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 
 export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export const SPRING_TACTILE = { type: 'spring', stiffness: 280, damping: 24 } as const;
@@ -253,5 +254,70 @@ export function ScrollProgressLine() {
       style={{ scaleX }}
       className="fixed top-0 left-0 right-0 h-[2px] bg-[#C70B3E] origin-left z-[60] pointer-events-none"
     />
+  );
+}
+
+/**
+ * Animated number counter that counts smoothly from 0 to target when scrolled into view.
+ */
+export function AnimatedCounter({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const reduced = useReducedMotion();
+  const numeric = parseInt(value.replace(/\D/g, ''), 10) || 0;
+  const hasPlus = value.includes('+');
+  const [display, setDisplay] = useState(reduced ? numeric : 0);
+
+  useEffect(() => {
+    if (!inView || reduced) {
+      setDisplay(numeric);
+      return;
+    }
+    const controls = animate(0, numeric, {
+      duration: 1.35,
+      ease: EASE_EDITORIAL,
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [inView, numeric, reduced]);
+
+  return (
+    <span ref={ref}>
+      {display}
+      {hasPlus && <span className="text-[#C70B3E]">+</span>}
+    </span>
+  );
+}
+
+/**
+ * Word-by-word staggered editorial text reveal.
+ */
+export function StaggerWords({
+  text,
+  className = '',
+}: {
+  text: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.1 });
+  const reduced = useReducedMotion();
+  const words = text.split(' ');
+
+  return (
+    <div ref={ref} className={className}>
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`} className="inline-block overflow-hidden mr-[0.26em] pb-1">
+          <motion.span
+            className="inline-block"
+            initial={reduced ? { y: 0, opacity: 1 } : { y: '100%', opacity: 0 }}
+            animate={inView || reduced ? { y: 0, opacity: 1 } : { y: '100%', opacity: 0 }}
+            transition={{ duration: 0.65, delay: idx * 0.045, ease: EASE_EDITORIAL }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </div>
   );
 }

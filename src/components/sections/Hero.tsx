@@ -1,11 +1,12 @@
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { HERO_CONTENT } from '../../data/homeContent';
 import { EASE_EDITORIAL, MagneticWrap } from '../motion/MotionPrimitives';
 
 export function Hero() {
   const containerRef = useRef<HTMLElement>(null);
+  const [expandedMobileText, setExpandedMobileText] = useState(false);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -67,11 +68,24 @@ export function Hero() {
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35, ease: EASE_EDITORIAL }}
-            className="lg:col-span-4 space-y-5 md:space-y-6 lg:pb-2"
+            className="lg:col-span-4 space-y-4 md:space-y-6 lg:pb-2"
           >
-            <p className="text-[15px] md:text-[17px] leading-relaxed text-[#6C6C68]">
-              {HERO_CONTENT.description}
-            </p>
+            <div>
+              <p
+                className={`text-[15px] md:text-[17px] leading-relaxed text-[#6C6C68] ${
+                  expandedMobileText ? '' : 'line-clamp-2 sm:line-clamp-none'
+                }`}
+              >
+                {HERO_CONTENT.description}
+              </p>
+              <button
+                type="button"
+                onClick={() => setExpandedMobileText(!expandedMobileText)}
+                className="sm:hidden mt-1.5 text-xs font-medium text-[#C70B3E]"
+              >
+                {expandedMobileText ? 'Show less' : 'Read more +'}
+              </button>
+            </div>
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
               <MagneticWrap className="w-full sm:w-auto">
                 <a
@@ -104,6 +118,8 @@ export function Hero() {
         >
           <motion.img
             style={{ y: imageY }}
+            animate={reduced ? undefined : { scale: [1, 1.035, 1] }}
+            transition={reduced ? undefined : { duration: 14, repeat: Infinity, ease: 'easeInOut' }}
             src="/images/hero-editorial.jpg"
             alt="Senior leadership strategy conversation at Ark"
             loading="eager"
@@ -126,25 +142,29 @@ export function Hero() {
           </div>
         </motion.div>
 
-        {/* Pillar Strip */}
-        <motion.div
-          initial={reduced ? { opacity: 1 } : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.55 }}
-          className="mt-8 pt-5 border-t border-[#191A1A]/10 flex flex-wrap items-center justify-between gap-4"
-        >
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#6C6C68]">Value at work</span>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {HERO_CONTENT.pillars.map((pillar) => (
-              <span
-                key={pillar}
-                className="text-[11px] font-medium tracking-[0.18em] text-[#191A1A]/75"
-              >
-                {pillar}
-              </span>
-            ))}
+        {/* Kinetic Pillar Ticker Strip */}
+        <div className="mt-7 pt-5 border-t border-[#191A1A]/10 flex items-center gap-6 overflow-hidden">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#6C6C68] shrink-0">
+            Value at work
+          </span>
+          <div className="flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+            <motion.div
+              animate={reduced ? undefined : { x: ['0%', '-50%'] }}
+              transition={reduced ? undefined : { duration: 20, repeat: Infinity, ease: 'linear' }}
+              className="flex items-center gap-8 w-max"
+            >
+              {[...HERO_CONTENT.pillars, ...HERO_CONTENT.pillars].map((pillar, idx) => (
+                <span
+                  key={`${pillar}-${idx}`}
+                  className="text-[11px] font-medium tracking-[0.2em] text-[#191A1A]/75 inline-flex items-center gap-8"
+                >
+                  <span>{pillar}</span>
+                  <span className="w-1 h-1 rounded-full bg-[#C70B3E]/60" />
+                </span>
+              ))}
+            </motion.div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { MaskedTextReveal, EASE_EDITORIAL } from '../motion/MotionPrimitives';
@@ -69,20 +69,28 @@ export function Industries() {
             </div>
           </div>
 
-          {/* Right Interactive Sector List */}
+          {/* Right Interactive Sector List with LayoutGroup Active Indicator */}
           <div className="lg:col-span-7">
-            <div className="divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
-              {visibleSectors.map((sector, idx) => {
-                const isSelected = idx === hoveredIdx;
-                return (
-                  <Reveal key={sector.name} delay={idx * 0.04} className="py-6 group">
-                    <button
-                      type="button"
-                      onMouseEnter={() => setHoveredIdx(idx)}
-                      onFocus={() => setHoveredIdx(idx)}
-                      onClick={() => setHoveredIdx(idx)}
-                      className="w-full text-left flex items-start justify-between gap-4"
-                    >
+            <LayoutGroup id="industries-selector">
+              <div className="divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
+                {visibleSectors.map((sector, idx) => {
+                  const isSelected = idx === hoveredIdx;
+                  return (
+                    <Reveal key={sector.name} delay={idx * 0.04} className="relative py-4 md:py-6 group">
+                      {isSelected && (
+                        <motion.div
+                          layoutId="industry-active-bar"
+                          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#C70B3E]"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onMouseEnter={() => setHoveredIdx(idx)}
+                        onFocus={() => setHoveredIdx(idx)}
+                        onClick={() => setHoveredIdx(idx)}
+                        className="w-full text-left pl-4 flex items-start justify-between gap-4"
+                      >
                       <div className="space-y-1.5">
                         <h3
                           className={`font-serif text-2xl md:text-3xl transition-colors ${
@@ -91,7 +99,11 @@ export function Industries() {
                         >
                           {sector.name}
                         </h3>
-                        <p className="text-sm md:text-base text-[#6C6C68] leading-relaxed">
+                        <p
+                          className={`text-sm md:text-base text-[#6C6C68] leading-relaxed ${
+                            isSelected ? 'block' : 'hidden md:block'
+                          }`}
+                        >
                           {sector.question}
                         </p>
                       </div>
@@ -106,7 +118,8 @@ export function Industries() {
                   </Reveal>
                 );
               })}
-            </div>
+              </div>
+            </LayoutGroup>
 
             <div className="mt-8">
               <button
