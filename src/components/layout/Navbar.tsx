@@ -45,7 +45,7 @@ export function Navbar() {
       <div
         className={`mx-auto transition-all duration-300 flex items-center justify-between ${
           scrolled
-            ? 'max-w-[1280px] rounded-full bg-[#FCFBF8]/95 border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-5 md:px-7 py-2.5'
+            ? 'max-w-[1280px] rounded-full bg-[#FCFBF8] border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-5 md:px-7 py-2.5'
             : 'max-w-[1440px] bg-transparent px-6 md:px-12 py-5'
         }`}
       >
