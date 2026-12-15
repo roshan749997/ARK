@@ -101,25 +101,46 @@ export function Approach() {
             </div>
 
             <StaggerGroup className="space-y-2">
-              {APPROACH_CONTENT.steps.map((step, idx) => (
-                <StaggerItem key={step.number} className="py-10 group">
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="font-serif text-3xl text-[#C70B3E] transition-transform duration-300 group-hover:translate-x-1">
-                      {step.number}
-                    </span>
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60 font-medium">
-                      / {step.tag}
-                    </span>
-                  </div>
-                  <h3 className="font-serif text-3xl text-[#FCFBF8] mb-3">{step.title}</h3>
-                  <p className="text-base text-[#FCFBF8]/75 leading-relaxed mb-8">
-                    {step.description}
-                  </p>
-                  {idx < APPROACH_CONTENT.steps.length - 1 && (
-                    <HairlineDraw className="bg-[#FCFBF8]/15" delay={0.05} />
-                  )}
-                </StaggerItem>
-              ))}
+              {APPROACH_CONTENT.steps.map((step, idx) => {
+                const stepImages = [
+                  '/images/research-planning.jpg',
+                  '/images/about-documentary.jpg',
+                  '/images/internal-communication.jpg',
+                  '/images/services-advisory.jpg',
+                ];
+                return (
+                  <StaggerItem key={step.number} className="py-10 group">
+                    <div className="flex items-center gap-3 mb-4">
+                      <span className="font-serif text-3xl text-[#C70B3E] transition-transform duration-300 group-hover:translate-x-1">
+                        {step.number}
+                      </span>
+                      <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60 font-medium">
+                        / {step.tag}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-12 gap-6 items-start mb-8">
+                      <div className="col-span-4 aspect-[4/3] rounded-xl overflow-hidden bg-[#FCFBF8]/5">
+                        <img
+                          src={stepImages[idx]}
+                          alt={step.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="col-span-8 space-y-2">
+                        <h3 className="font-serif text-3xl text-[#FCFBF8]">{step.title}</h3>
+                        <p className="text-base text-[#FCFBF8]/75 leading-relaxed">
+                          {step.description}
+                        </p>
+                      </div>
+                    </div>
+                    {idx < APPROACH_CONTENT.steps.length - 1 && (
+                      <HairlineDraw className="bg-[#FCFBF8]/15" delay={0.05} />
+                    )}
+                  </StaggerItem>
+                );
+              })}
             </StaggerGroup>
           </div>
         </div>

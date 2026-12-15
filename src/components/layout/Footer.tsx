@@ -86,6 +86,13 @@ export function Footer() {
           <p>{FOOTER_CONTENT.copyright}</p>
           <p>Founders: Meenal Lall &amp; Shubham Shantanu</p>
         </div>
+
+        {/* Monumental Dalgona-inspired Editorial Wordmark */}
+        <div className="pt-10 md:pt-14 overflow-hidden select-none pointer-events-none">
+          <p className="font-serif text-[26vw] sm:text-[22vw] leading-[0.78] tracking-[-0.04em] text-[#FCFBF8]/[0.06] text-center">
+            ark.
+          </p>
+        </div>
       </div>
     </footer>
   );

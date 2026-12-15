@@ -35,17 +35,30 @@ export function WhyArk() {
           </div>
         </div>
 
-        {/* Approved Source Statistics */}
-        <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
-          {WHY_ARK_CONTENT.stats.map((stat, idx) => (
-            <StaggerItem key={stat.label} className="space-y-2">
-              <HairlineDraw delay={idx * 0.05} />
-              <p className="font-serif text-4xl sm:text-5xl md:text-6xl text-[#191A1A] pt-3">
-                <AnimatedCounter value={stat.value} />
-              </p>
-              <p className="text-xs sm:text-sm text-[#6C6C68] leading-snug">{stat.label}</p>
-            </StaggerItem>
-          ))}
+        {/* Approved Source Statistics — Dalgona-inspired High-Contrast Editorial Strip */}
+        <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#191A1A]/15 rounded-2xl overflow-hidden border border-[#191A1A]/15">
+          {WHY_ARK_CONTENT.stats.map((stat, idx) => {
+            const isDark = idx > 0;
+            return (
+              <StaggerItem
+                key={stat.label}
+                className={`p-6 sm:p-8 space-y-3 ${
+                  isDark ? 'bg-[#191A1A] text-[#FCFBF8]' : 'bg-[#FCFBF8] text-[#191A1A]'
+                }`}
+              >
+                <p className="font-serif text-4xl sm:text-5xl md:text-6xl">
+                  <AnimatedCounter value={stat.value} />
+                </p>
+                <p
+                  className={`text-xs sm:text-sm leading-snug ${
+                    isDark ? 'text-[#FCFBF8]/70' : 'text-[#6C6C68]'
+                  }`}
+                >
+                  {stat.label}
+                </p>
+              </StaggerItem>
+            );
+          })}
         </StaggerGroup>
 
         {/* Differentiators */}
