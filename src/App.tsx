@@ -113,7 +113,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
         <ScrollProgressLine />
-        <Navbar />
+        <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />
         <main className="flex-1">
           <Hero />
           <CommunicationChallenges />

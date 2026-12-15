@@ -1,19 +1,30 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { motion, AnimatePresence, LayoutGroup, useScroll, useMotionValueEvent } from 'framer-motion';
+import { ArrowUpRight, Layers, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../data/homeContent';
 import { MagneticWrap } from '../motion/MotionPrimitives';
 
-export function Navbar() {
+interface NavbarProps {
+  selectedCount?: number;
+  onOpenScope?: () => void;
+}
+
+export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [scrollingDown, setScrollingDown] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHref, setActiveHref] = useState('#home');
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(latest > 40);
+    if (latest > 160 && latest > prev + 4) {
+      setScrollingDown(true);
+    } else if (latest < prev - 4 || latest <= 160) {
+      setScrollingDown(false);
+    }
+  });
 
   // Track active section in viewport for smooth layoutId pill indicator
   useEffect(() => {
@@ -36,28 +47,53 @@ export function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  const activeLabel = NAV_LINKS.find((l) => l.href === activeHref)?.label ?? 'Home';
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled ? 'pt-3 px-4 md:px-8' : 'pt-0 px-0'
       }`}
     >
-      <div
-        className={`mx-auto transition-all duration-300 flex items-center justify-between ${
+      <motion.div
+        animate={{
+          scale: scrolled && scrollingDown && !mobileOpen ? 0.985 : 1,
+          y: scrolled && scrollingDown && !mobileOpen ? -2 : 0,
+        }}
+        transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+        className={`mx-auto transition-colors duration-300 flex items-center justify-between ${
           scrolled
-            ? 'max-w-[1280px] rounded-full bg-[#FCFBF8] border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-5 md:px-7 py-2.5'
+            ? 'max-w-[1280px] rounded-full bg-[#FCFBF8] border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-4 sm:px-5 md:px-7 py-2.5'
             : 'max-w-[1440px] bg-transparent px-6 md:px-12 py-5'
         }`}
       >
-        <a href="#home" className="flex items-center gap-3 shrink-0" aria-label="Ark Home">
-          <img
-            src="/images/ref_asset_0.webp"
-            alt="Ark, The Communication Company"
-            className={`w-auto object-contain mix-blend-multiply transition-all duration-300 ${
-              scrolled ? 'h-8 md:h-9' : 'h-9 md:h-10'
-            }`}
-          />
-        </a>
+        <div className="flex items-center gap-3 shrink-0">
+          <a href="#home" className="flex items-center gap-3" aria-label="Ark Home">
+            <img
+              src="/images/ref_asset_0.webp"
+              alt="Ark, The Communication Company"
+              className={`w-auto object-contain mix-blend-multiply transition-all duration-300 ${
+                scrolled ? 'h-8 md:h-9' : 'h-9 md:h-10'
+              }`}
+            />
+          </a>
+
+          {/* Mobile live section indicator inside floating pill */}
+          <AnimatePresence mode="wait">
+            {scrolled && (
+              <motion.span
+                key={activeLabel}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="lg:hidden text-[10px] uppercase tracking-[0.18em] text-[#6C6C68] pl-2.5 border-l border-[#191A1A]/15"
+              >
+                {activeLabel}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Desktop Navigation with Active Section Pill */}
         <LayoutGroup id="navbar-links">
@@ -87,7 +123,23 @@ export function Navbar() {
           </nav>
         </LayoutGroup>
 
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2.5">
+          {onOpenScope && (
+            <button
+              type="button"
+              onClick={onOpenScope}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#191A1A]/15 text-xs font-medium text-[#191A1A] hover:border-[#191A1A] transition-colors"
+            >
+              <Layers className="w-3.5 h-3.5 text-[#C70B3E]" />
+              <span>Scope</span>
+              {selectedCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#C70B3E] text-[#FCFBF8] text-[10px] leading-none">
+                  {selectedCount}
+                </span>
+              )}
+            </button>
+          )}
+
           <MagneticWrap strength={0.18}>
             <a
               href="#contact"
@@ -100,17 +152,31 @@ export function Navbar() {
           </MagneticWrap>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2.5 rounded-full border border-[#191A1A]/15 text-[#191A1A] hover:bg-[#E9E7E1] transition-colors"
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
+        {/* Mobile Actions: Quick Scope Pill + Menu Button */}
+        <div className="lg:hidden flex items-center gap-2">
+          {onOpenScope && selectedCount > 0 && (
+            <button
+              type="button"
+              onClick={onOpenScope}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#191A1A] text-[#FCFBF8] text-xs font-medium"
+            >
+              <span>Scope</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-[#C70B3E] text-[10px] leading-none">
+                {selectedCount}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="p-2.5 rounded-full border border-[#191A1A]/15 text-[#191A1A] hover:bg-[#E9E7E1] transition-colors"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </motion.div>
 
       {/* Mobile Full-Height Editorial Drawer */}
       <AnimatePresence>
