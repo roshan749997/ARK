@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
-import { ClipImageReveal, MaskedTextReveal } from '../motion/MotionPrimitives';
+import { ClipImageReveal, MaskedTextReveal, ScrollScrubScale } from '../motion/MotionPrimitives';
 import { WORK_CONTENT, type CaseStudy } from '../../data/homeContent';
 
 export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) => void }) {
@@ -49,18 +49,20 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
                 onClick={() => onSelectCase?.(item)}
                 className="w-full text-left space-y-4 md:space-y-5 focus:outline-none"
               >
-                <div className="relative rounded-2xl overflow-hidden">
-                  <ClipImageReveal
-                    src={item.image}
-                    alt={item.client}
-                    aspectClass="aspect-[16/10]"
-                    delay={idx * 0.06}
-                    className="rounded-2xl transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#191A1A]/75 backdrop-blur-sm text-xs font-medium text-[#FCFBF8]">
-                    {item.number}
+                <ScrollScrubScale>
+                  <div className="relative rounded-2xl overflow-hidden">
+                    <ClipImageReveal
+                      src={item.image}
+                      alt={item.client}
+                      aspectClass="aspect-[16/10]"
+                      delay={idx * 0.06}
+                      className="rounded-2xl transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#191A1A]/75 backdrop-blur-sm text-xs font-medium text-[#FCFBF8]">
+                      {item.number}
+                    </div>
                   </div>
-                </div>
+                </ScrollScrubScale>
 
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between gap-4">

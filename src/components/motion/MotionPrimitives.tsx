@@ -290,6 +290,38 @@ export function AnimatedCounter({ value }: { value: string }) {
 }
 
 /**
+ * Scroll-scrubbed scale & opacity entrance: responds continuously as you scroll up/down.
+ * Pure GPU transform + opacity (60fps on mobile & desktop).
+ */
+export function ScrollScrubScale({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 95%', 'center 60%'],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.94, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.45, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [24, 0]);
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ scale, opacity, y }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
  * Word-by-word staggered editorial text reveal.
  */
 export function StaggerWords({

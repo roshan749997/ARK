@@ -12,7 +12,9 @@ export function Hero() {
     target: containerRef,
     offset: ['start start', 'end start'],
   });
-  const imageY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '10%']);
+  const imageY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '12%']);
+  const headlineY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -28]);
+  const headlineOpacity = useTransform(scrollYProgress, [0, 0.65], reduced ? [1, 1] : [1, 0.25]);
 
   const headlineLines = ['Communication shapes', 'how far your business', 'can go.'];
 
@@ -41,8 +43,11 @@ export function Hero() {
           </span>
         </motion.div>
 
-        {/* Asymmetric Oversized Editorial Headline + Supporting Copy */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end mb-7 md:mb-14">
+        {/* Asymmetric Oversized Editorial Headline + Supporting Copy (scroll-scrubbed depth) */}
+        <motion.div
+          style={{ y: headlineY, opacity: headlineOpacity }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end mb-7 md:mb-14 will-change-transform"
+        >
           <h1 className="lg:col-span-8 font-serif text-[2.65rem] sm:text-[4.5rem] md:text-[5.5rem] lg:text-[6.25rem] leading-[0.98] tracking-[-0.025em] text-[#191A1A]">
             {headlineLines.map((line, i) => (
               <span key={line} className="block overflow-hidden pb-0.5 sm:pb-1">
@@ -107,7 +112,7 @@ export function Hero() {
               </MagneticWrap>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Cinematic Image Composition with Masked Reveal & Scroll Parallax */}
         <motion.div

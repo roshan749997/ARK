@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
-import { MaskedTextReveal, ParallaxFrame, EASE_EDITORIAL } from '../motion/MotionPrimitives';
+import { MaskedTextReveal, ParallaxFrame, ScrollScrubScale, EASE_EDITORIAL } from '../motion/MotionPrimitives';
 import { ABOUT_CONTENT } from '../../data/homeContent';
 
 export function AboutArk() {
@@ -85,14 +85,14 @@ export function AboutArk() {
               alt="Ark strategists reviewing editorial layouts and communication strategy"
               className="aspect-[16/10] md:aspect-[4/3] rounded-2xl"
             />
-            <Reveal delay={0.15} className="pt-4 md:pt-6 border-t border-[#191A1A]/15">
+            <ScrollScrubScale className="pt-4 md:pt-6 border-t border-[#191A1A]/15">
               <p className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium mb-2">
                 {ABOUT_CONTENT.ambitionTitle}
               </p>
               <p className="font-serif text-xl md:text-2xl text-[#191A1A]/90 leading-snug">
                 {ABOUT_CONTENT.ambitionBody}
               </p>
-            </Reveal>
+            </ScrollScrubScale>
           </div>
         </div>
 
