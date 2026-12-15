@@ -1,57 +1,103 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../data/homeContent';
+import { MagneticWrap } from '../motion/MotionPrimitives';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState('#home');
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Track active section in viewport for smooth layoutId pill indicator
+  useEffect(() => {
+    const ids = NAV_LINKS.map((l) => l.href.replace('#', ''));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 }
+    );
+
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 ${
-        scrolled
-          ? 'bg-[#FCFBF8]/95 border-b border-[#191A1A]/10 py-3.5 shadow-[0_1px_12px_rgba(25,26,26,0.04)]'
-          : 'bg-transparent py-5'
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled ? 'pt-3 px-4 md:px-8' : 'pt-0 px-0'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex items-center justify-between">
+      <div
+        className={`mx-auto transition-all duration-300 flex items-center justify-between ${
+          scrolled
+            ? 'max-w-[1280px] rounded-full bg-[#FCFBF8]/95 border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-5 md:px-7 py-2.5'
+            : 'max-w-[1440px] bg-transparent px-6 md:px-12 py-5'
+        }`}
+      >
         <a href="#home" className="flex items-center gap-3 shrink-0" aria-label="Ark Home">
           <img
             src="/images/ref_asset_0.webp"
             alt="Ark, The Communication Company"
-            className="h-9 md:h-10 w-auto object-contain mix-blend-multiply"
+            className={`w-auto object-contain mix-blend-multiply transition-all duration-300 ${
+              scrolled ? 'h-8 md:h-9' : 'h-9 md:h-10'
+            }`}
           />
         </a>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-[#191A1A]/80 hover:text-[#191A1A] transition-colors relative group py-1"
-            >
-              {link.label}
-              <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[#C70B3E] transition-all duration-300 group-hover:w-full" />
-            </a>
-          ))}
-        </nav>
+        {/* Desktop Navigation with Active Section Pill */}
+        <LayoutGroup id="navbar-links">
+          <nav className="hidden lg:flex items-center gap-1.5">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeHref === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setActiveHref(link.href)}
+                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 ${
+                    isActive ? 'text-[#191A1A]' : 'text-[#191A1A]/70 hover:text-[#191A1A]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-[#E9E7E1] -z-10"
+                    />
+                  )}
+                  {link.label}
+                </a>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
-        <div className="hidden lg:flex items-center gap-4">
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#191A1A] text-[#FCFBF8] text-sm font-medium hover:bg-[#C70B3E] transition-colors duration-300 group"
-          >
-            <span>Start a conversation</span>
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+        <div className="hidden lg:flex items-center gap-3">
+          <MagneticWrap strength={0.18}>
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#191A1A] text-[#FCFBF8] text-sm font-medium hover:bg-[#C70B3E] transition-colors duration-300 group"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C70B3E] group-hover:bg-[#FCFBF8] transition-colors" />
+              <span>Start a conversation</span>
+              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          </MagneticWrap>
         </div>
 
         {/* Mobile Menu Button */}
@@ -74,7 +120,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden bg-[#FCFBF8] border-b border-[#191A1A]/10 min-h-[calc(100vh-68px)] flex flex-col justify-between px-6 py-8"
+            className="lg:hidden mt-2 rounded-2xl bg-[#FCFBF8] border border-[#191A1A]/10 min-h-[calc(100vh-84px)] flex flex-col justify-between px-6 py-8 shadow-xl"
           >
             <motion.div
               initial="hidden"
@@ -89,15 +135,28 @@ export function Navbar() {
                 <motion.a
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => {
+                    setActiveHref(link.href);
+                    setMobileOpen(false);
+                  }}
                   variants={{
                     hidden: { opacity: 0, x: -16 },
-                    visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
+                    visible: {
+                      opacity: 1,
+                      x: 0,
+                      transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+                    },
                   }}
                   whileTap={{ scale: 0.98 }}
                   className="py-4 flex items-baseline justify-between group"
                 >
-                  <span className="font-serif text-3xl text-[#191A1A] group-hover:text-[#C70B3E] transition-colors">
+                  <span
+                    className={`font-serif text-3xl transition-colors ${
+                      activeHref === link.href
+                        ? 'text-[#C70B3E]'
+                        : 'text-[#191A1A] group-hover:text-[#C70B3E]'
+                    }`}
+                  >
                     {link.label}
                   </span>
                   <span className="text-xs text-[#6C6C68]">0{i + 1}</span>
