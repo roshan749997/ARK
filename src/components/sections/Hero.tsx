@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useRef } from 'react';
 import { HERO_CONTENT } from '../../data/homeContent';
@@ -11,9 +11,7 @@ export function Hero() {
     target: containerRef,
     offset: ['start start', 'end start'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  const imageY = useTransform(smoothProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '14%']);
-  const imageScale = useTransform(smoothProgress, [0, 1], reduced ? [1, 1] : [1, 1.06]);
+  const imageY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '10%']);
 
   const headlineLines = ['Communication shapes', 'how far your business', 'can go.'];
 
@@ -105,12 +103,13 @@ export function Hero() {
           className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden bg-[#E9E7E1]"
         >
           <motion.img
-            style={{ y: imageY, scale: imageScale }}
+            style={{ y: imageY }}
             src="/images/hero-editorial.jpg"
             alt="Senior leadership strategy conversation at Ark"
             loading="eager"
+            decoding="async"
             fetchPriority="high"
-            className="w-full h-[116%] -top-[8%] relative object-cover object-center"
+            className="w-full h-[112%] -top-[6%] relative object-cover object-center will-change-transform"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/45 via-[#191A1A]/5 to-transparent pointer-events-none" />
 

@@ -71,12 +71,14 @@ export function App() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    // Let mobile/touch devices use native 120Hz/60Hz momentum scrolling; use crisp Lenis lerp on desktop wheel
+    if (prefersReduced || isTouch) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.12,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
     });
 
     let rafId = 0;

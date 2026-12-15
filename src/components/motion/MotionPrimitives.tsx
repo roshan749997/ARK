@@ -172,7 +172,7 @@ interface ParallaxFrameProps {
 }
 
 /**
- * Scroll-driven subtle vertical parallax & depth scale image frame.
+ * Scroll-driven subtle vertical parallax image frame (GPU-only translateY, no layout/scale churn).
  */
 export function ParallaxFrame({ src, alt, className = '', priority = false }: ParallaxFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -181,24 +181,19 @@ export function ParallaxFrame({ src, alt, className = '', priority = false }: Pa
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.4 });
-  const y = useTransform(smoothProgress, [0, 1], reduced ? ['0%', '0%'] : ['-7%', '7%']);
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], reduced ? [1, 1, 1] : [0.96, 1, 0.98]);
+  const y = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['-5%', '5%']);
 
   return (
-    <motion.div
-      ref={ref}
-      style={{ scale }}
-      className={`relative overflow-hidden bg-[#E9E7E1] ${className}`}
-    >
+    <div ref={ref} className={`relative overflow-hidden bg-[#E9E7E1] ${className}`}>
       <motion.img
         style={{ y }}
         src={src}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
-        className="w-full h-[116%] -top-[8%] relative object-cover object-center"
+        decoding="async"
+        className="w-full h-[112%] -top-[6%] relative object-cover object-center will-change-transform"
       />
-    </motion.div>
+    </div>
   );
 }
 
