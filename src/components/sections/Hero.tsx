@@ -1,0 +1,152 @@
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { useRef } from 'react';
+import { HERO_CONTENT } from '../../data/homeContent';
+import { EASE_EDITORIAL, MagneticWrap } from '../motion/MotionPrimitives';
+
+export function Hero() {
+  const containerRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end start'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  const imageY = useTransform(smoothProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '14%']);
+  const imageScale = useTransform(smoothProgress, [0, 1], reduced ? [1, 1] : [1, 1.06]);
+
+  const headlineLines = ['Communication shapes', 'how far your business', 'can go.'];
+
+  return (
+    <section
+      id="home"
+      ref={containerRef}
+      className="relative min-h-[90vh] pt-22 pb-12 md:pt-36 md:pb-20 flex flex-col justify-between overflow-hidden"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 w-full">
+        {/* Eyebrow */}
+        <motion.div
+          initial={reduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+          className="flex items-center justify-between gap-4 mb-5 md:mb-10"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#C70B3E]" />
+            <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.24em] font-medium text-[#6C6C68]">
+              {HERO_CONTENT.eyebrow}
+            </span>
+          </div>
+          <span className="hidden md:inline-block text-xs uppercase tracking-[0.2em] text-[#6C6C68]">
+            India · 360° Advisory
+          </span>
+        </motion.div>
+
+        {/* Asymmetric Oversized Editorial Headline + Supporting Copy */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end mb-7 md:mb-14">
+          <h1 className="lg:col-span-8 font-serif text-[2.65rem] sm:text-[4.5rem] md:text-[5.5rem] lg:text-[6.25rem] leading-[0.98] tracking-[-0.025em] text-[#191A1A]">
+            {headlineLines.map((line, i) => (
+              <span key={line} className="block overflow-hidden pb-0.5 sm:pb-1">
+                <motion.span
+                  className="block"
+                  initial={reduced ? { y: 0, opacity: 1 } : { y: '105%', opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.85, delay: 0.08 + i * 0.1, ease: EASE_EDITORIAL }}
+                >
+                  {i === 1 ? (
+                    <>
+                      <em className="italic text-[#C70B3E] font-normal">how far</em> your business
+                    </>
+                  ) : (
+                    line
+                  )}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <motion.div
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.35, ease: EASE_EDITORIAL }}
+            className="lg:col-span-4 space-y-5 md:space-y-6 lg:pb-2"
+          >
+            <p className="text-[15px] md:text-[17px] leading-relaxed text-[#6C6C68]">
+              {HERO_CONTENT.description}
+            </p>
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
+              <MagneticWrap className="w-full sm:w-auto">
+                <a
+                  href="#services"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-[#191A1A] text-[#FCFBF8] text-xs sm:text-sm font-medium hover:bg-[#C70B3E] transition-colors duration-300 group"
+                >
+                  <span>{HERO_CONTENT.primaryCta}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </MagneticWrap>
+              <MagneticWrap strength={0.15} className="w-full sm:w-auto">
+                <a
+                  href="#why-ark"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full border border-[#191A1A]/20 text-[#191A1A] text-xs sm:text-sm font-medium hover:border-[#191A1A] transition-colors duration-300 group"
+                >
+                  <span>{HERO_CONTENT.secondaryCta}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </MagneticWrap>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Cinematic Image Composition with Masked Reveal & Scroll Parallax */}
+        <motion.div
+          initial={reduced ? { opacity: 1 } : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' }}
+          animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+          transition={{ duration: 1.05, delay: 0.38, ease: EASE_EDITORIAL }}
+          className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden bg-[#E9E7E1]"
+        >
+          <motion.img
+            style={{ y: imageY, scale: imageScale }}
+            src="/images/hero-editorial.jpg"
+            alt="Senior leadership strategy conversation at Ark"
+            loading="eager"
+            fetchPriority="high"
+            className="w-full h-[116%] -top-[8%] relative object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/45 via-[#191A1A]/5 to-transparent pointer-events-none" />
+
+          {/* Floating Editorial Bar */}
+          <div className="absolute bottom-5 left-5 right-5 md:bottom-7 md:left-8 md:right-8 flex items-center justify-between text-[#FCFBF8]/95 text-[11px] sm:text-xs tracking-[0.18em] uppercase">
+            <span className="hidden sm:inline">{HERO_CONTENT.tagline}</span>
+            <a
+              href="#challenges"
+              className="inline-flex items-center gap-2 ml-auto px-3.5 py-1.5 rounded-full bg-[#191A1A]/45 backdrop-blur-md border border-[#FCFBF8]/20 hover:bg-[#C70B3E] transition-colors"
+            >
+              <span>Scroll to explore</span>
+              <ArrowDown className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </motion.div>
+
+        {/* Pillar Strip */}
+        <motion.div
+          initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.55 }}
+          className="mt-8 pt-5 border-t border-[#191A1A]/10 flex flex-wrap items-center justify-between gap-4"
+        >
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#6C6C68]">Value at work</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {HERO_CONTENT.pillars.map((pillar) => (
+              <span
+                key={pillar}
+                className="text-[11px] font-medium tracking-[0.18em] text-[#191A1A]/75"
+              >
+                {pillar}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
