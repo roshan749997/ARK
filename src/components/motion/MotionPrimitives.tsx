@@ -325,14 +325,18 @@ export function ScrollScrubScale({
 /**
  * Unmistakable scroll-driven horizontal editorial ribbon: glides left/right in direct sync with scroll.
  */
-export function ScrollMarqueeRibbon() {
+export function ScrollMarqueeRibbon({ direction = 'left' }: { direction?: 'left' | 'right' }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const x = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -260]);
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduced ? [0, 0] : direction === 'left' ? [0, -260] : [-260, 0]
+  );
 
   const items = [
     'STRATEGIC COMMUNICATION',
@@ -406,6 +410,36 @@ export function EditorialIntro() {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * Scroll-driven 3D perspective tilt: tilts from 7deg to 0deg as the element enters center viewport.
+ */
+export function ScrollTilt3D({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 95%', 'center 55%'],
+  });
+  const rotateX = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [7, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.95, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ rotateX, scale, transformPerspective: 1200 }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
   );
 }
 

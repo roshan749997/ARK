@@ -134,7 +134,17 @@ export function Hero() {
             fetchPriority="high"
             className="w-full h-[112%] -top-[6%] relative object-cover object-center will-change-transform"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/45 via-[#191A1A]/5 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/50 via-[#191A1A]/5 to-transparent pointer-events-none" />
+
+          {/* Floating Kinetic Advisory Badge */}
+          <motion.div
+            animate={reduced ? undefined : { y: [0, -6, 0] }}
+            transition={reduced ? undefined : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="hidden sm:flex absolute top-5 right-5 md:top-7 md:right-8 items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FCFBF8]/90 backdrop-blur-md text-[#191A1A] text-[10px] uppercase tracking-[0.2em] font-medium shadow-sm"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C70B3E] animate-pulse" />
+            <span>360° Strategic Advisory</span>
+          </motion.div>
 
           {/* Floating Editorial Bar */}
           <div className="absolute bottom-5 left-5 right-5 md:bottom-7 md:left-8 md:right-8 flex items-center justify-between text-[#FCFBF8]/95 text-[11px] sm:text-xs tracking-[0.18em] uppercase">

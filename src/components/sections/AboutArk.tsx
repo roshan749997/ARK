@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
-import { MaskedTextReveal, ParallaxFrame, ScrollScrubScale, EASE_EDITORIAL } from '../motion/MotionPrimitives';
+import { MaskedTextReveal, ParallaxFrame, ScrollScrubScale, ScrollTilt3D, EASE_EDITORIAL } from '../motion/MotionPrimitives';
 import { ABOUT_CONTENT } from '../../data/homeContent';
 
 export function AboutArk() {
@@ -80,11 +80,13 @@ export function AboutArk() {
           </div>
 
           <div className="lg:col-span-6 space-y-5 md:space-y-6">
-            <ParallaxFrame
-              src="/images/about-documentary.jpg"
-              alt="Ark strategists reviewing editorial layouts and communication strategy"
-              className="aspect-[16/10] md:aspect-[4/3] rounded-2xl"
-            />
+            <ScrollTilt3D>
+              <ParallaxFrame
+                src="/images/about-documentary.jpg"
+                alt="Ark strategists reviewing editorial layouts and communication strategy"
+                className="aspect-[16/10] md:aspect-[4/3] rounded-2xl"
+              />
+            </ScrollTilt3D>
             <ScrollScrubScale className="pt-4 md:pt-6 border-t border-[#191A1A]/15">
               <p className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium mb-2">
                 {ABOUT_CONTENT.ambitionTitle}

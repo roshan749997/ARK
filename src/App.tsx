@@ -131,6 +131,7 @@ export function App() {
           />
           <WhyArk />
           <Industries />
+          <ScrollMarqueeRibbon direction="right" />
           <SelectedWork onSelectCase={(cs) => setActiveCase(cs)} />
           <ContactCTA
             selectedServiceNames={selectedServiceNames}
