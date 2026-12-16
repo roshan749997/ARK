@@ -322,6 +322,47 @@ export function ScrollScrubScale({
 }
 
 /**
+ * Unmistakable scroll-driven horizontal editorial ribbon: glides left/right in direct sync with scroll.
+ */
+export function ScrollMarqueeRibbon() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const x = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -260]);
+
+  const items = [
+    'STRATEGIC COMMUNICATION',
+    'LEADERSHIP ADVISORY',
+    'BRAND & CREATIVE',
+    'PUBLIC RELATIONS',
+    'DIGITAL ECOSYSTEMS',
+    'INSTITUTIONAL POSITIONING',
+  ];
+
+  return (
+    <div
+      ref={ref}
+      className="py-4 md:py-5 bg-[#191A1A] text-[#FCFBF8] overflow-hidden border-y border-[#FCFBF8]/10 select-none"
+    >
+      <motion.div style={{ x }} className="flex items-center gap-8 w-max will-change-transform">
+        {[...items, ...items, ...items].map((label, i) => (
+          <span
+            key={`${label}-${i}`}
+            className="text-[11px] md:text-xs uppercase tracking-[0.26em] font-medium text-[#FCFBF8]/85 inline-flex items-center gap-8 whitespace-nowrap"
+          >
+            <span>{label}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C70B3E]" />
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
  * Word-by-word staggered editorial text reveal.
  */
 export function StaggerWords({

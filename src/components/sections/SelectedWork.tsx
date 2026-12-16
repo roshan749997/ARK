@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { ClipImageReveal, MaskedTextReveal, ScrollScrubScale } from '../motion/MotionPrimitives';
@@ -39,9 +40,14 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
         {/* Editorial Case Studies: Horizontal snap-scroll on mobile, 2-col grid on desktop */}
         <div className="flex md:grid md:grid-cols-2 gap-5 md:gap-10 lg:gap-14 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-4 md:pb-0">
           {WORK_CONTENT.cases.map((item, idx) => (
-            <Reveal
+            <motion.div
               key={item.number}
-              delay={idx * 0.08}
+              initial={{ opacity: 0, y: 40, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.12 }}
+              transition={{ type: 'spring', stiffness: 110, damping: 18, delay: idx * 0.08 }}
+              whileHover={{ y: -8 }}
+              whileTap={{ scale: 0.98 }}
               className="group space-y-4 md:space-y-5 w-[82vw] sm:w-[70vw] md:w-auto shrink-0 snap-center"
             >
               <button
@@ -79,7 +85,7 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
                   </p>
                 </div>
               </button>
-            </Reveal>
+            </motion.div>
           ))}
         </div>
 
