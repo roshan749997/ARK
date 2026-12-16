@@ -51,7 +51,15 @@ export function CommunicationChallenges() {
                   className="w-[82vw] shrink-0 snap-center p-6 rounded-2xl bg-[#FCFBF8] border border-[#191A1A]/10 space-y-3"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="font-serif text-2xl text-[#C70B3E]">{item.number}</span>
+                    <motion.span
+                      initial={{ scale: 0.7, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: false, amount: 0.2 }}
+                      transition={{ type: 'spring', stiffness: 240, damping: 16 }}
+                      className="font-serif text-2xl text-[#C70B3E] inline-block"
+                    >
+                      {item.number}
+                    </motion.span>
                     <span className="text-[11px] uppercase tracking-[0.18em] text-[#6C6C68] font-medium">
                       / {item.tag}
                     </span>

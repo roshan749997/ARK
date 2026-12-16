@@ -13,6 +13,7 @@ export function Hero() {
     offset: ['start start', 'end start'],
   });
   const imageY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['0%', '12%']);
+  const imageContainerScale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [1, 0.96]);
   const headlineY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -28]);
   const headlineOpacity = useTransform(scrollYProgress, [0, 0.65], reduced ? [1, 1] : [1, 0.25]);
 
@@ -116,10 +117,11 @@ export function Hero() {
 
         {/* Cinematic Image Composition with Masked Reveal & Scroll Parallax */}
         <motion.div
+          style={{ scale: imageContainerScale }}
           initial={reduced ? { opacity: 1 } : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' }}
           animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
           transition={{ duration: 1.05, delay: 0.38, ease: EASE_EDITORIAL }}
-          className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden bg-[#E9E7E1]"
+          className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
         >
           <motion.img
             style={{ y: imageY }}
@@ -142,7 +144,13 @@ export function Hero() {
               className="inline-flex items-center gap-2 ml-auto px-3.5 py-1.5 rounded-full bg-[#191A1A]/45 backdrop-blur-md border border-[#FCFBF8]/20 hover:bg-[#C70B3E] transition-colors"
             >
               <span>Scroll to explore</span>
-              <ArrowDown className="w-3.5 h-3.5" />
+              <motion.span
+                animate={reduced ? undefined : { y: [0, 3.5, 0] }}
+                transition={reduced ? undefined : { duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                className="inline-flex"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+              </motion.span>
             </a>
           </div>
         </motion.div>

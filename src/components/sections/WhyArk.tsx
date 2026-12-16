@@ -103,8 +103,17 @@ export function WhyArk() {
             {WHY_ARK_CONTENT.differentiators.map((diff, idx) => (
               <StaggerItem key={diff.title} className="space-y-3">
                 <HairlineDraw delay={idx * 0.05} />
-                <div className="pt-5 space-y-3">
-                  <span className="text-[#C70B3E] text-lg font-serif block">✳</span>
+                <div className="pt-5 space-y-3 group">
+                  <motion.span
+                    initial={{ rotate: -60, scale: 0.7 }}
+                    whileInView={{ rotate: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    whileHover={{ rotate: 90, scale: 1.25 }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 16 }}
+                    className="text-[#C70B3E] text-xl font-serif inline-block"
+                  >
+                    ✳
+                  </motion.span>
                   <h4 className="font-serif text-2xl text-[#191A1A]">{diff.title}</h4>
                   <p className="text-base text-[#6C6C68] leading-relaxed">{diff.description}</p>
                 </div>

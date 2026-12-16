@@ -231,13 +231,18 @@ export function Services({
                   </h4>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {model.items.map((item) => (
-                    <span
+                  {model.items.map((item, i) => (
+                    <motion.span
                       key={item}
+                      initial={{ opacity: 0, scale: 0.85, y: 8 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                      viewport={{ once: false, amount: 0.2 }}
+                      transition={{ type: 'spring', stiffness: 220, damping: 18, delay: i * 0.05 }}
+                      whileHover={{ y: -2 }}
                       className="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#191A1A]/10 text-xs font-medium text-[#191A1A]/80"
                     >
                       {item}
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
               </Reveal>
