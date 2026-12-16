@@ -49,11 +49,13 @@ export function Services({
               {SERVICES_CONTENT.services.map((service, idx) => {
                 const isActive = idx === activeIndex;
                 return (
-                  <button
+                  <motion.button
                     key={service.number}
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     onMouseEnter={() => setActiveIndex(idx)}
+                    whileHover={{ x: 6 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                     className="relative w-full text-left py-6 px-5 transition-colors duration-300 flex items-center justify-between gap-4 group"
                   >
                     {isActive && (
@@ -85,7 +87,7 @@ export function Services({
                           : 'text-[#6C6C68] opacity-40 group-hover:opacity-100'
                       }`}
                     />
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

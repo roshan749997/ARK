@@ -1,5 +1,6 @@
 import {
   motion,
+  AnimatePresence,
   useScroll,
   useTransform,
   useSpring,
@@ -359,6 +360,52 @@ export function ScrollMarqueeRibbon() {
         ))}
       </motion.div>
     </div>
+  );
+}
+
+/**
+ * Brief, Awwwards-style editorial curtain preloader on initial mount.
+ * Respects prefers-reduced-motion and clears in under 1 second.
+ */
+export function EditorialIntro() {
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(!reduced);
+
+  useEffect(() => {
+    if (reduced) {
+      setVisible(false);
+      return;
+    }
+    const t = setTimeout(() => setVisible(false), 850);
+    return () => clearTimeout(t);
+  }, [reduced]);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ y: '0%' }}
+          exit={{ y: '-100%' }}
+          transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
+          className="fixed inset-0 z-[100] bg-[#191A1A] text-[#FCFBF8] flex flex-col items-center justify-center px-6 pointer-events-none"
+        >
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+            className="font-serif text-4xl sm:text-5xl md:text-6xl tracking-[-0.02em]"
+          >
+            ark<span className="text-[#C70B3E]">.</span>
+          </motion.p>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: EASE_EDITORIAL }}
+            className="w-28 h-[2px] bg-[#C70B3E] mt-4 origin-left"
+          />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

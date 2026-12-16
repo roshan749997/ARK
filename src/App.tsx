@@ -12,7 +12,11 @@ import { WhyArk } from './components/sections/WhyArk';
 import { Industries } from './components/sections/Industries';
 import { SelectedWork } from './components/sections/SelectedWork';
 import { ContactCTA } from './components/sections/ContactCTA';
-import { ScrollProgressLine, ScrollMarqueeRibbon } from './components/motion/MotionPrimitives';
+import {
+  ScrollProgressLine,
+  ScrollMarqueeRibbon,
+  EditorialIntro,
+} from './components/motion/MotionPrimitives';
 import { ScopeBuilderDrawer } from './components/ui/ScopeBuilderDrawer';
 import { CaseStudyDrawer } from './components/ui/CaseStudyDrawer';
 import { SERVICE_CATALOGUE, type CaseStudy } from './data/homeContent';
@@ -112,6 +116,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
+        <EditorialIntro />
         <ScrollProgressLine />
         <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />
         <main className="flex-1">

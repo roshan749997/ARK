@@ -6,6 +6,7 @@ import {
   HairlineDraw,
   AnimatedCounter,
   StaggerWords,
+  ScrollScrubScale,
   EASE_EDITORIAL,
 } from '../motion/MotionPrimitives';
 import { WHY_ARK_CONTENT } from '../../data/homeContent';
@@ -36,7 +37,8 @@ export function WhyArk() {
         </div>
 
         {/* Approved Source Statistics — Dalgona-inspired High-Contrast Editorial Strip */}
-        <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#191A1A]/15 rounded-2xl overflow-hidden border border-[#191A1A]/15">
+        <ScrollScrubScale>
+          <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#191A1A]/15 rounded-2xl overflow-hidden border border-[#191A1A]/15">
           {WHY_ARK_CONTENT.stats.map((stat, idx) => {
             const isDark = idx > 0;
             return (
@@ -59,7 +61,8 @@ export function WhyArk() {
               </StaggerItem>
             );
           })}
-        </StaggerGroup>
+          </StaggerGroup>
+        </ScrollScrubScale>
 
         {/* Differentiators */}
         <div className="space-y-6 md:space-y-10 pt-2 md:pt-8">
