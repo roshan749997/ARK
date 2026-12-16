@@ -55,7 +55,10 @@ export function Industries() {
                   transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
                   className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]"
                 >
-                  <img
+                  <motion.img
+                    initial={{ scale: 1.06 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
                     src={activeSector.image}
                     alt={activeSector.name}
                     className="w-full h-full object-cover"
@@ -84,11 +87,14 @@ export function Industries() {
                           className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#C70B3E]"
                         />
                       )}
-                      <button
+                      <motion.button
                         type="button"
                         onMouseEnter={() => setHoveredIdx(idx)}
                         onFocus={() => setHoveredIdx(idx)}
                         onClick={() => setHoveredIdx(idx)}
+                        whileHover={{ x: 6 }}
+                        whileTap={{ scale: 0.99 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                         className="w-full text-left pl-4 flex items-start justify-between gap-4"
                       >
                       <div className="space-y-1.5">
@@ -114,7 +120,7 @@ export function Industries() {
                             : 'text-[#6C6C68] group-hover:text-[#C70B3E]'
                         }`}
                       />
-                    </button>
+                    </motion.button>
                   </Reveal>
                 );
               })}

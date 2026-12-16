@@ -1,10 +1,19 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { ClipImageReveal, MaskedTextReveal, ScrollScrubScale } from '../motion/MotionPrimitives';
 import { WORK_CONTENT, type CaseStudy } from '../../data/homeContent';
 
 export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) => void }) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: gridRef,
+    offset: ['start end', 'end start'],
+  });
+  const evenColY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [28, -28]);
+  const oddColY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-12, 16]);
   return (
     <section id="work" className="py-20 md:py-32 bg-[#191A1A] text-[#FCFBF8]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 space-y-16">
@@ -37,18 +46,22 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
           <span>Swipe →</span>
         </div>
 
-        {/* Editorial Case Studies: Horizontal snap-scroll on mobile, 2-col grid on desktop */}
-        <div className="flex md:grid md:grid-cols-2 gap-5 md:gap-10 lg:gap-14 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-4 md:pb-0">
+        {/* Editorial Case Studies: Horizontal snap-scroll on mobile, 2-col asymmetric parallax grid on desktop */}
+        <div
+          ref={gridRef}
+          className="flex md:grid md:grid-cols-2 gap-5 md:gap-10 lg:gap-14 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-4 md:pb-0"
+        >
           {WORK_CONTENT.cases.map((item, idx) => (
             <motion.div
               key={item.number}
+              style={{ y: idx % 2 === 1 ? evenColY : oddColY }}
               initial={{ opacity: 0, y: 40, scale: 0.95 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: false, amount: 0.12 }}
               transition={{ type: 'spring', stiffness: 110, damping: 18, delay: idx * 0.08 }}
               whileHover={{ y: -8 }}
               whileTap={{ scale: 0.98 }}
-              className="group space-y-4 md:space-y-5 w-[82vw] sm:w-[70vw] md:w-auto shrink-0 snap-center"
+              className="group space-y-4 md:space-y-5 w-[82vw] sm:w-[70vw] md:w-auto shrink-0 snap-center will-change-transform"
             >
               <button
                 type="button"

@@ -1,9 +1,23 @@
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { FOOTER_CONTENT, NAV_LINKS, SERVICES_CONTENT, CONTACT_CONTENT } from '../../data/homeContent';
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [48, 0]);
+  const wordmarkOpacity = useTransform(scrollYProgress, [0, 1], reduced ? [0.06, 0.06] : [0.01, 0.08]);
+
   return (
-    <footer className="bg-[#191A1A] text-[#FCFBF8] pt-20 pb-12 border-t border-[#FCFBF8]/10">
+    <footer
+      ref={footerRef}
+      className="bg-[#191A1A] text-[#FCFBF8] pt-20 pb-12 border-t border-[#FCFBF8]/10 overflow-hidden"
+    >
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#FCFBF8]/15">
           {/* Brand & Statement */}
@@ -87,11 +101,14 @@ export function Footer() {
           <p>Founders: Meenal Lall &amp; Shubham Shantanu</p>
         </div>
 
-        {/* Monumental Dalgona-inspired Editorial Wordmark */}
+        {/* Monumental Scroll-Scrubbed Editorial Wordmark */}
         <div className="pt-10 md:pt-14 overflow-hidden select-none pointer-events-none">
-          <p className="font-serif text-[26vw] sm:text-[22vw] leading-[0.78] tracking-[-0.04em] text-[#FCFBF8]/[0.06] text-center">
+          <motion.p
+            style={{ y: wordmarkY, opacity: wordmarkOpacity }}
+            className="font-serif text-[26vw] sm:text-[22vw] leading-[0.78] tracking-[-0.04em] text-[#FCFBF8] text-center will-change-transform"
+          >
             ark.
-          </p>
+          </motion.p>
         </div>
       </div>
     </footer>
