@@ -81,9 +81,10 @@ export function App() {
     if (prefersReduced || isTouch) return;
 
     const lenis = new Lenis({
-      lerp: 0.12,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1.0,
+      anchors: true,
     });
 
     let rafId = 0;

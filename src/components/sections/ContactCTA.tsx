@@ -56,15 +56,18 @@ export function ContactCTA({
       id="contact"
       className="relative overflow-hidden py-20 md:py-32 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
     >
-      {/* Subtle breathing ambient glow */}
+      {/* Lightweight breathing ambient glow (no heavy blur filter) */}
       <motion.div
         animate={
           reduced
             ? undefined
-            : { scale: [1, 1.14, 1], opacity: [0.22, 0.4, 0.22] }
+            : { scale: [1, 1.12, 1], opacity: [0.25, 0.45, 0.25] }
         }
         transition={reduced ? undefined : { duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -top-32 -right-32 w-[480px] h-[480px] rounded-full bg-[#FCFBF8]/15 blur-3xl"
+        style={{
+          background: 'radial-gradient(circle, rgba(252,251,248,0.16) 0%, rgba(252,251,248,0) 70%)',
+        }}
+        className="pointer-events-none absolute -top-32 -right-32 w-[480px] h-[480px] rounded-full will-change-transform"
       />
       <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">

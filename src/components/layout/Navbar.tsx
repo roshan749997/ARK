@@ -1,5 +1,12 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, LayoutGroup, useScroll, useMotionValueEvent } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  LayoutGroup,
+  useScroll,
+  useMotionValueEvent,
+  useSpring,
+} from 'framer-motion';
 import { ArrowUpRight, Layers, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../../data/homeContent';
 import { MagneticWrap } from '../motion/MotionPrimitives';
@@ -15,7 +22,9 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHref, setActiveHref] = useState('#home');
 
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const prev = scrollY.getPrevious() ?? 0;
     setScrolled(latest > 40);
@@ -47,7 +56,11 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
     return () => observer.disconnect();
   }, []);
 
-  const activeLabel = NAV_LINKS.find((l) => l.href === activeHref)?.label ?? 'Home';
+  const activeIdx = Math.max(
+    0,
+    NAV_LINKS.findIndex((l) => l.href === activeHref)
+  );
+  const activeLabel = NAV_LINKS[activeIdx]?.label ?? 'Home';
 
   return (
     <header
@@ -61,12 +74,20 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
           y: scrolled && scrollingDown && !mobileOpen ? -2 : 0,
         }}
         transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-        className={`mx-auto transition-colors duration-300 flex items-center justify-between ${
+        className={`relative overflow-hidden mx-auto transition-colors duration-300 flex items-center justify-between ${
           scrolled
             ? 'max-w-[1280px] rounded-full bg-[#FCFBF8] border border-[#191A1A]/12 shadow-[0_10px_32px_rgba(25,26,26,0.08)] px-4 sm:px-5 md:px-7 py-2.5'
             : 'max-w-[1440px] bg-transparent px-6 md:px-12 py-5'
         }`}
       >
+        {/* Embedded crimson reading progress line along bottom of floating pill */}
+        {scrolled && (
+          <motion.div
+            style={{ scaleX: smoothProgress }}
+            className="absolute bottom-0 left-6 right-6 h-[2px] bg-[#C70B3E]/70 origin-left pointer-events-none"
+          />
+        )}
+
         <div className="flex items-center gap-3 shrink-0">
           <a href="#home" className="flex items-center gap-3" aria-label="Ark Home">
             <img
@@ -89,34 +110,41 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
                 transition={{ duration: 0.2 }}
                 className="lg:hidden text-[10px] uppercase tracking-[0.18em] text-[#6C6C68] pl-2.5 border-l border-[#191A1A]/15"
               >
-                {activeLabel}
+                0{activeIdx + 1} · {activeLabel}
               </motion.span>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Desktop Navigation with Active Section Pill */}
+        {/* Desktop Navigation with Numbered Active Pill */}
         <LayoutGroup id="navbar-links">
-          <nav className="hidden lg:flex items-center gap-1.5">
-            {NAV_LINKS.map((link) => {
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_LINKS.map((link, idx) => {
               const isActive = activeHref === link.href;
               return (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setActiveHref(link.href)}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 ${
+                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 inline-flex items-center gap-1.5 ${
                     isActive ? 'text-[#191A1A]' : 'text-[#191A1A]/70 hover:text-[#191A1A]'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                       className="absolute inset-0 rounded-full bg-[#E9E7E1] -z-10"
                     />
                   )}
-                  {link.label}
+                  <span
+                    className={`text-[10px] font-mono transition-colors ${
+                      isActive ? 'text-[#C70B3E]' : 'text-[#6C6C68]/70'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <span>{link.label}</span>
                 </a>
               );
             })}
@@ -125,9 +153,11 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
 
         <div className="hidden lg:flex items-center gap-2.5">
           {onOpenScope && (
-            <button
+            <motion.button
               type="button"
               onClick={onOpenScope}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96 }}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#191A1A]/15 text-xs font-medium text-[#191A1A] hover:border-[#191A1A] transition-colors"
             >
               <Layers className="w-3.5 h-3.5 text-[#C70B3E]" />
@@ -137,7 +167,7 @@ export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {
                   {selectedCount}
                 </span>
               )}
-            </button>
+            </motion.button>
           )}
 
           <MagneticWrap strength={0.18}>

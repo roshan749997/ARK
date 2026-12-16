@@ -50,14 +50,15 @@ export function Hero() {
       onMouseMove={handleHeroMove}
       className="relative min-h-[90vh] pt-22 pb-12 md:pt-36 md:pb-20 flex flex-col justify-between overflow-hidden"
     >
-      {/* Subtle pointer-reactive radial aura */}
+      {/* Lightweight pointer-reactive radial aura (no heavy blur filter repaint) */}
       {!reduced && (
         <motion.div
           style={{
             left: useTransform(smoothX, (v) => `${v}%`),
             top: useTransform(smoothY, (v) => `${v}%`),
+            background: 'radial-gradient(circle, rgba(199,11,62,0.06) 0%, rgba(199,11,62,0) 68%)',
           }}
-          className="hidden lg:block pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-[#C70B3E]/[0.055] blur-3xl -z-10"
+          className="hidden lg:block pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full -z-10 will-change-transform"
         />
       )}
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 w-full">
