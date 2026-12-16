@@ -103,10 +103,10 @@ export function Approach() {
             <StaggerGroup className="space-y-2">
               {APPROACH_CONTENT.steps.map((step, idx) => {
                 const stepImages = [
-                  '/images/research-planning.jpg',
-                  '/images/about-documentary.jpg',
-                  '/images/internal-communication.jpg',
-                  '/images/services-advisory.jpg',
+                  '/images/approach-01.jpg',
+                  '/images/approach-02.jpg',
+                  '/images/approach-03.jpg',
+                  '/images/approach-04.jpg',
                 ];
                 return (
                   <StaggerItem key={step.number} className="py-10 group">

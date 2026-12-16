@@ -174,7 +174,7 @@ export const SERVICES_CONTENT = {
       summary: 'Brand identity, collaterals, presentations and ongoing design',
       details:
         'We craft cohesive visual identities, executive pitch decks, institutional collaterals, and ongoing creative direction.',
-      image: '/images/services-digital.jpg',
+      image: '/images/brand-creative.jpg',
     },
     {
       number: '06',
@@ -232,12 +232,12 @@ export const INDUSTRIES_CONTENT = {
     {
       name: 'Higher Education & Schools',
       question: 'How does an institution earn lasting confidence from parents, students, and regulators?',
-      image: '/images/work-institutional.jpg',
+      image: '/images/ind-education.jpg',
     },
     {
       name: 'Healthcare & Hospitals',
       question: 'What reassures patients and families at moments of critical clinical trust?',
-      image: '/images/services-advisory.jpg',
+      image: '/images/ind-healthcare.jpg',
     },
     {
       name: 'Real Estate & Urban Infrastructure',
@@ -247,27 +247,27 @@ export const INDUSTRIES_CONTENT = {
     {
       name: 'Enterprise Technology & SaaS',
       question: 'How do complex B2B platforms translate technical capability into commercial demand?',
-      image: '/images/services-digital.jpg',
+      image: '/images/ind-enterprise.jpg',
     },
     {
       name: 'Public Institutions & Civic Bodies',
       question: 'How can public-facing initiatives remain accessible to citizens and credible to institutions?',
-      image: '/images/events-experience.jpg',
+      image: '/images/ind-civic.jpg',
     },
     {
       name: 'Mobility & Energy Transition',
       question: 'How do emerging transport and clean-energy ventures win investor and public adoption?',
-      image: '/images/work-mobility.jpg',
+      image: '/images/ind-mobility.jpg',
     },
     {
       name: 'Nonprofits & Social Impact',
       question: 'How do mission-driven organisations sustain donor trust and measurable community engagement?',
-      image: '/images/work-documentary.jpg',
+      image: '/images/ind-nonprofit.jpg',
     },
     {
       name: 'Consumer Brands & Retail',
       question: 'How do consumer businesses connect brand promise with everyday customer experience?',
-      image: '/images/public-relations.jpg',
+      image: '/images/ind-retail.jpg',
     },
   ],
 };
