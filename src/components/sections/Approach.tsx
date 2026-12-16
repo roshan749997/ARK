@@ -111,9 +111,15 @@ export function Approach() {
                 return (
                   <StaggerItem key={step.number} className="py-10 group">
                     <div className="flex items-center gap-3 mb-4">
-                      <span className="font-serif text-3xl text-[#C70B3E] transition-transform duration-300 group-hover:translate-x-1">
+                      <motion.span
+                        initial={{ scale: 0.75, opacity: 0 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: false, amount: 0.2 }}
+                        transition={{ type: 'spring', stiffness: 240, damping: 16 }}
+                        className="font-serif text-3xl text-[#C70B3E] inline-block transition-transform duration-300 group-hover:translate-x-1"
+                      >
                         {step.number}
-                      </span>
+                      </motion.span>
                       <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60 font-medium">
                         / {step.tag}
                       </span>

@@ -16,6 +16,7 @@ import {
   ScrollProgressLine,
   ScrollMarqueeRibbon,
   EditorialIntro,
+  EditorialCursor,
 } from './components/motion/MotionPrimitives';
 import { ScopeBuilderDrawer } from './components/ui/ScopeBuilderDrawer';
 import { CaseStudyDrawer } from './components/ui/CaseStudyDrawer';
@@ -116,6 +117,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
+        <EditorialCursor />
         <EditorialIntro />
         <ScrollProgressLine />
         <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />

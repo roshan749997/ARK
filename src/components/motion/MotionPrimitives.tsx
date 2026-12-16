@@ -444,6 +444,52 @@ export function ScrollTilt3D({
 }
 
 /**
+ * Smooth spring-following editorial cursor ring on desktop fine-pointer devices.
+ * Automatically disabled on touch devices and prefers-reduced-motion.
+ */
+export function EditorialCursor() {
+  const reduced = useReducedMotion();
+  const [enabled, setEnabled] = useState(false);
+  const [hoveringInteractive, setHoveringInteractive] = useState(false);
+  const mx = useMotionValue(-100);
+  const my = useMotionValue(-100);
+  const x = useSpring(mx, { stiffness: 420, damping: 32, mass: 0.4 });
+  const y = useSpring(my, { stiffness: 420, damping: 32, mass: 0.4 });
+
+  useEffect(() => {
+    if (reduced) return;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    if (!fine) return;
+    setEnabled(true);
+
+    const onMove = (e: globalThis.MouseEvent) => {
+      mx.set(e.clientX);
+      my.set(e.clientY);
+      const target = e.target as HTMLElement | null;
+      setHoveringInteractive(Boolean(target?.closest('a, button, [role="button"]')));
+    };
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, [mx, my, reduced]);
+
+  if (!enabled) return null;
+
+  return (
+    <motion.div
+      style={{ x, y, translateX: '-50%', translateY: '-50%' }}
+      animate={{
+        scale: hoveringInteractive ? 1.85 : 1,
+        borderColor: hoveringInteractive ? 'rgba(199, 11, 62, 0.7)' : 'rgba(25, 26, 26, 0.28)',
+        backgroundColor: hoveringInteractive ? 'rgba(199, 11, 62, 0.08)' : 'rgba(25, 26, 26, 0)',
+      }}
+      transition={{ duration: 0.2 }}
+      className="fixed top-0 left-0 w-7 h-7 rounded-full border pointer-events-none z-[90] hidden lg:block"
+    />
+  );
+}
+
+/**
  * Word-by-word staggered editorial text reveal.
  */
 export function StaggerWords({
