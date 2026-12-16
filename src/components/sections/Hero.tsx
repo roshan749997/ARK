@@ -148,11 +148,11 @@ export function Hero() {
         </motion.div>
 
         {/* Kinetic Pillar Ticker Strip */}
-        <div className="mt-7 pt-5 border-t border-[#191A1A]/10 flex items-center gap-6 overflow-hidden">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#6C6C68] shrink-0">
+        <div className="mt-7 pt-5 border-t border-[#191A1A]/10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 overflow-hidden">
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#6C6C68] shrink-0">
             Value at work
           </span>
-          <div className="flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="w-full flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <motion.div
               animate={reduced ? undefined : { x: ['0%', '-50%'] }}
               transition={reduced ? undefined : { duration: 20, repeat: Infinity, ease: 'linear' }}

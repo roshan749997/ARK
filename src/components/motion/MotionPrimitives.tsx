@@ -275,7 +275,7 @@ export function AnimatedCounter({ value }: { value: string }) {
       return;
     }
     const controls = animate(0, numeric, {
-      duration: 1.35,
+      duration: 0.75,
       ease: EASE_EDITORIAL,
       onUpdate: (latest) => setDisplay(Math.round(latest)),
     });
