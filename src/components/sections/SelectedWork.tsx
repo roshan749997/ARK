@@ -80,6 +80,10 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
                     <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#191A1A]/75 backdrop-blur-sm text-xs font-medium text-[#FCFBF8]">
                       {item.number}
                     </div>
+                    <div className="hidden md:flex absolute bottom-4 right-4 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C70B3E] text-[#FCFBF8] text-xs font-medium opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                      <span>View Case Study</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </div>
                   </div>
                 </ScrollScrubScale>
 

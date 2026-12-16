@@ -117,10 +117,14 @@ export function AboutArk() {
             {ABOUT_CONTENT.founders.map((founder, idx) => {
               const isOpen = openFounder === idx;
               return (
-                <Reveal
+                <motion.div
                   key={founder.name}
-                  delay={idx * 0.1}
-                  className="pt-6 md:pt-8 border-t border-[#191A1A]/15 space-y-3"
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.15 }}
+                  transition={{ type: 'spring', stiffness: 120, damping: 20, delay: idx * 0.1 }}
+                  whileHover={{ y: -4 }}
+                  className="pt-6 md:pt-8 border-t border-[#191A1A]/15 space-y-3 transition-colors hover:border-[#C70B3E]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium">
@@ -167,7 +171,7 @@ export function AboutArk() {
                   <p className="hidden md:block text-sm md:text-base text-[#6C6C68] leading-relaxed">
                     {founder.summary}
                   </p>
-                </Reveal>
+                </motion.div>
               );
             })}
           </div>

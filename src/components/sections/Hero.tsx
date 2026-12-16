@@ -1,6 +1,13 @@
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+  useMotionValue,
+  useSpring,
+} from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { HERO_CONTENT } from '../../data/homeContent';
 import { EASE_EDITORIAL, MagneticWrap } from '../motion/MotionPrimitives';
 
@@ -17,14 +24,42 @@ export function Hero() {
   const headlineY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -28]);
   const headlineOpacity = useTransform(scrollYProgress, [0, 0.65], reduced ? [1, 1] : [1, 0.25]);
 
-  const headlineLines = ['Communication shapes', 'how far your business', 'can go.'];
+  // Pointer-reactive subtle ambient glow on desktop hero
+  const ptrX = useMotionValue(50);
+  const ptrY = useMotionValue(30);
+  const smoothX = useSpring(ptrX, { stiffness: 90, damping: 24 });
+  const smoothY = useSpring(ptrY, { stiffness: 90, damping: 24 });
+
+  const handleHeroMove = (e: MouseEvent<HTMLElement>) => {
+    if (reduced || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    ptrX.set(((e.clientX - rect.left) / rect.width) * 100);
+    ptrY.set(((e.clientY - rect.top) / rect.height) * 100);
+  };
+
+  const headlineLines = [
+    ['Communication', 'shapes'],
+    ['how', 'far', 'your', 'business'],
+    ['can', 'go.'],
+  ];
 
   return (
     <section
       id="home"
       ref={containerRef}
+      onMouseMove={handleHeroMove}
       className="relative min-h-[90vh] pt-22 pb-12 md:pt-36 md:pb-20 flex flex-col justify-between overflow-hidden"
     >
+      {/* Subtle pointer-reactive radial aura */}
+      {!reduced && (
+        <motion.div
+          style={{
+            left: useTransform(smoothX, (v) => `${v}%`),
+            top: useTransform(smoothY, (v) => `${v}%`),
+          }}
+          className="hidden lg:block pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-[#C70B3E]/[0.055] blur-3xl -z-10"
+        />
+      )}
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 w-full">
         {/* Eyebrow */}
         <motion.div
@@ -50,22 +85,34 @@ export function Hero() {
           className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end mb-7 md:mb-14 will-change-transform"
         >
           <h1 className="lg:col-span-8 font-serif text-[2.65rem] sm:text-[4.5rem] md:text-[5.5rem] lg:text-[6.25rem] leading-[0.98] tracking-[-0.025em] text-[#191A1A]">
-            {headlineLines.map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-0.5 sm:pb-1">
-                <motion.span
-                  className="block"
-                  initial={reduced ? { y: 0, opacity: 1 } : { y: '105%', opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.85, delay: 0.08 + i * 0.1, ease: EASE_EDITORIAL }}
-                >
-                  {i === 1 ? (
-                    <>
-                      <em className="italic text-[#C70B3E] font-normal">how far</em> your business
-                    </>
-                  ) : (
-                    line
-                  )}
-                </motion.span>
+            {headlineLines.map((words, lineIdx) => (
+              <span key={lineIdx} className="block overflow-hidden pb-0.5 sm:pb-1">
+                {words.map((word, wordIdx) => {
+                  const isItalicCrimson = lineIdx === 1 && (word === 'how' || word === 'far');
+                  const globalIdx = lineIdx * 3 + wordIdx;
+                  return (
+                    <span
+                      key={`${word}-${wordIdx}`}
+                      className="inline-block overflow-hidden mr-[0.22em]"
+                    >
+                      <motion.span
+                        className={`inline-block ${
+                          isItalicCrimson ? 'italic text-[#C70B3E] font-normal' : ''
+                        }`}
+                        initial={reduced ? { y: 0, opacity: 1 } : { y: '110%', opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 120,
+                          damping: 18,
+                          delay: 0.9 + globalIdx * 0.055,
+                        }}
+                      >
+                        {word}
+                      </motion.span>
+                    </span>
+                  );
+                })}
               </span>
             ))}
           </h1>
