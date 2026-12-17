@@ -64,7 +64,7 @@ export function CommunicationChallenges() {
             </p>
 
             {/* Mobile Scroll-Linked Sticky Stage (Chapter Indicator + Progress + DoubleBufferedImage) */}
-            <div className="lg:hidden [@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-3 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2.5">
+            <div className="lg:hidden [@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[74px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2">
               <MobileChapterIndicator
                 number={currentStage.number}
                 tag={currentStage.tag}
@@ -118,10 +118,10 @@ export function CommunicationChallenges() {
                 <div
                   key={item.number}
                   data-challenge-stage={idx}
-                  className={`py-7 md:py-12 pl-4 lg:pl-6 border-l-2 transition-all duration-400 ${
+                  className={`py-6 md:py-12 pl-4 lg:pl-6 border-l-2 transition-all duration-300 ${
                     isActive
                       ? 'opacity-100 border-[#C70B3E]'
-                      : 'opacity-55 lg:opacity-65 border-transparent'
+                      : 'opacity-70 lg:opacity-65 border-transparent'
                   }`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start">

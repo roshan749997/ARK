@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
-import { MobileImageReveal } from '../motion/MobileMotion';
 import { SERVICES_CONTENT } from '../../data/homeContent';
 
 const SERVICE_IMAGES = SERVICES_CONTENT.services.map((s) => s.image);
@@ -140,76 +139,98 @@ export function Services({
           </div>
         </div>
 
-        {/* Mobile & Tablet Accessible Accordion with Shared Marker & Image Reveal */}
-        <LayoutGroup id="services-mobile-accordion">
-          <div className="lg:hidden divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
-            {SERVICES_CONTENT.services.map((service, idx) => {
-              const isOpen = mobileOpenIndex === idx;
-              return (
-                <div key={service.number} className="relative py-4">
-                  {isOpen && (
-                    <motion.div
-                      layoutId="service-mobile-active"
-                      transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                      className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#C70B3E]"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setMobileOpenIndex(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full text-left pl-3.5 flex items-center justify-between gap-4 py-1.5 active:scale-[0.99] transition-transform"
-                  >
-                    <div className="flex items-baseline gap-3.5">
-                      <span className={`font-serif text-xl transition-colors ${isOpen ? 'text-[#C70B3E]' : 'text-[#6C6C68]'}`}>
-                        {service.number}
-                      </span>
-                      <h3 className="font-serif text-2xl text-[#191A1A]">{service.title}</h3>
-                    </div>
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
-                        isOpen ? 'rotate-180 text-[#C70B3E]' : 'text-[#6C6C68]'
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pt-3.5 pb-2 pl-3.5 space-y-3.5">
-                          <MobileImageReveal
-                            src={service.image}
-                            alt={service.title}
-                            className="rounded-xl"
-                          />
-                          <p className="text-sm font-medium text-[#191A1A]/80">{service.summary}</p>
-                          <p className="text-sm text-[#6C6C68] leading-relaxed">{service.details}</p>
-                          <button
-                            type="button"
-                            onClick={() => onOpenScope?.()}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C70B3E] pt-1"
-                          >
-                            <span>
-                              {selectedCount > 0
-                                ? `Review my scope (${selectedCount})`
-                                : 'Build your scope'}
-                            </span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+        {/* Mobile & Tablet Interactive Editorial Service Explorer */}
+        <div className="lg:hidden space-y-5">
+          {/* Coordinated Active Service Visual & Detail Stage */}
+          <div className="rounded-2xl overflow-hidden bg-[#E9E7E1]/55 border border-[#191A1A]/10">
+            <DoubleBufferedImage
+              src={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].image}
+              alt={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].title}
+              direction={direction}
+              preloadSrcs={SERVICE_IMAGES}
+              className="aspect-[16/10]"
+            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].number}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+                className="p-5 space-y-2.5"
+              >
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C70B3E] font-medium block">
+                  {SERVICES_CONTENT.services[mobileOpenIndex ?? 0].number} · Service capability
+                </span>
+                <h3 className="font-serif text-2xl text-[#191A1A]">
+                  {SERVICES_CONTENT.services[mobileOpenIndex ?? 0].title}
+                </h3>
+                <p className="text-sm text-[#6C6C68] leading-relaxed">
+                  {SERVICES_CONTENT.services[mobileOpenIndex ?? 0].details}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenScope?.()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#C70B3E] pt-1"
+                >
+                  <span>
+                    {selectedCount > 0
+                      ? `Review my scope (${selectedCount})`
+                      : 'Build your scope'}
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </LayoutGroup>
+
+          <LayoutGroup id="services-mobile-selector">
+            <div className="divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
+              {SERVICES_CONTENT.services.map((service, idx) => {
+                const isActive = (mobileOpenIndex ?? 0) === idx;
+                return (
+                  <div key={service.number} className="relative">
+                    {isActive && (
+                      <motion.div
+                        layoutId="service-mobile-active"
+                        transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+                        className="absolute inset-0 bg-[#E9E7E1]/80 -z-10"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        prevIdxRef.current = mobileOpenIndex ?? 0;
+                        setMobileOpenIndex(idx);
+                      }}
+                      aria-expanded={isActive}
+                      className="w-full text-left px-3.5 py-3.5 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+                    >
+                      <div className="flex items-baseline gap-3">
+                        <span
+                          className={`font-serif text-lg transition-colors ${
+                            isActive ? 'text-[#C70B3E]' : 'text-[#6C6C68]'
+                          }`}
+                        >
+                          {service.number}
+                        </span>
+                        <div>
+                          <h4 className="font-serif text-xl text-[#191A1A]">{service.title}</h4>
+                          <p className="text-xs text-[#6C6C68] line-clamp-1">{service.summary}</p>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        className={`w-4 h-4 shrink-0 transition-transform ${
+                          isActive ? 'text-[#C70B3E] translate-x-0.5 -translate-y-0.5' : 'text-[#6C6C68]/60'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        </div>
 
         {/* Two Engagement Models */}
         <div className="pt-12 border-t border-[#191A1A]/15">

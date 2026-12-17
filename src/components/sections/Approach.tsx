@@ -38,8 +38,8 @@ export function Approach() {
       stages.forEach((el, idx) => {
         ScrollTrigger.create({
           trigger: el,
-          start: 'top 62%',
-          end: 'bottom 38%',
+          start: 'top 65%',
+          end: 'bottom 35%',
           onEnter: () => updateStage(idx),
           onEnterBack: () => updateStage(idx),
         });
@@ -118,7 +118,7 @@ export function Approach() {
 
           {/* Mobile Scroll-Driven 4-Chapter Stage + Vertical Chapters */}
           <div className="lg:hidden space-y-4">
-            <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] z-20 bg-[#191A1A]/95 backdrop-blur-sm py-3 -mx-5 px-5 border-b border-[#FCFBF8]/10 space-y-2.5">
+            <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[74px] z-20 bg-[#191A1A]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#FCFBF8]/10 space-y-2">
               <MobileChapterIndicator
                 number={currentStep.number}
                 tag={currentStep.tag}

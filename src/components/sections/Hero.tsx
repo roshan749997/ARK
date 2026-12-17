@@ -117,17 +117,19 @@ export function Hero() {
           .to(
             mediaWrapRef.current,
             {
-              y: -120,
-              height: '74dvh',
-              borderRadius: '8px',
-              duration: 0.32,
-              ease: 'power1.inOut',
+              y: -124,
+              x: -20,
+              width: 'calc(100% + 40px)',
+              height: '80dvh',
+              borderRadius: '0px',
+              duration: 0.34,
+              ease: 'power2.inOut',
             },
-            0.2
+            0.18
           )
           .to(
             mediaImgRef.current,
-            { scale: 1.07, y: '2%', duration: 0.55, ease: 'none' },
+            { scale: 1.09, y: '3%', duration: 0.56, ease: 'none' },
             0.16
           )
           // Stage 3 (0.42 -> 0.78): Secondary ARK statement reveals over expanded portrait

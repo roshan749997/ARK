@@ -52,7 +52,7 @@ export function ContactCTA({
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-12 md:py-22 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
+      className="relative overflow-hidden py-10 md:py-22 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
     >
       <div className="relative z-10 max-w-[1440px] mx-auto px-[var(--content-gutter)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">

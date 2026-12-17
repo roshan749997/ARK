@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { EASE_EDITORIAL, EditorialImageMask, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { EASE_EDITORIAL, EditorialImageMask, HairlineDraw, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { MobileSectionReveal } from '../motion/MobileMotion';
 import { ABOUT_CONTENT } from '../../data/homeContent';
 import { gsap, useGSAP } from '../../lib/scrollEngine';
@@ -179,8 +179,9 @@ export function AboutArk() {
         </div>
 
         {/* Founders */}
-        <div className="pt-12 md:pt-16 border-t border-[#191A1A]/15">
-          <div className="mb-8 md:mb-12">
+        <div className="pt-8 md:pt-14 space-y-6">
+          <HairlineDraw />
+          <div className="mb-6 md:mb-10">
             <span className="text-xs uppercase tracking-[0.22em] text-[#6C6C68] font-medium block mb-2">
               Leadership
             </span>
