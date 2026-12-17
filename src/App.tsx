@@ -12,6 +12,7 @@ import { Industries } from './components/sections/Industries';
 import { SelectedWork } from './components/sections/SelectedWork';
 import { ContactCTA } from './components/sections/ContactCTA';
 import { CinematicIntro } from './components/motion/CinematicIntro';
+import { MotionDebugOverlay } from './components/motion/MotionDebugOverlay';
 import { SERVICE_CATALOGUE, type CaseStudy } from './data/homeContent';
 import { initCoordinatedScroll } from './lib/scrollEngine';
 
@@ -110,6 +111,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
         <CinematicIntro />
+        {import.meta.env.DEV && <MotionDebugOverlay />}
         <Navbar selectedCount={selectedIds.length} onOpenScope={openScope} />
         <main className="flex-1">
           <Hero />

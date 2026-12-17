@@ -171,7 +171,7 @@ export function Hero() {
     <section
       id="home"
       ref={trackRef}
-      className="relative [@media(min-height:680px)]:h-[148dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
+      className="relative [@media(min-height:680px)]:h-[210dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
     >
       <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-0 [@media(min-height:680px)]:h-[100dvh] [@media(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
         <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full">
