@@ -33,7 +33,7 @@ export function CinematicIntro() {
     } catch {
       // ignore storage restrictions
     }
-    const timer = setTimeout(() => setShow(false), 1150);
+    const timer = setTimeout(() => setShow(false), 550);
     return () => clearTimeout(timer);
   }, [show, reduced]);
 
@@ -48,7 +48,7 @@ export function CinematicIntro() {
           <motion.div
             initial={{ y: '0%' }}
             exit={{ y: '-100%' }}
-            transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
+            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
             className="flex-1 bg-[#191A1A]"
           />
 
@@ -56,36 +56,31 @@ export function CinematicIntro() {
           <motion.div
             initial={{ y: '0%' }}
             exit={{ y: '100%' }}
-            transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
+            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
             className="flex-1 bg-[#191A1A]"
           />
 
-          {/* Centered Brand Mark + Expanding Crimson Hairline */}
+          {/* Centered Brand Mark + Expanding Crimson Hairline (visible on frame 1) */}
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+            transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
             className="absolute inset-0 flex flex-col items-center justify-center px-6"
           >
             <div className="overflow-hidden mb-5">
-              <motion.div
-                initial={{ y: '100%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-                className="bg-[#FCFBF8] px-4 py-2 rounded-lg"
-              >
+              <div className="bg-[#FCFBF8] px-4 py-2 rounded-lg">
                 <img
                   src="/images/ref_asset_0.webp"
                   alt="Ark, The Communication Company"
                   className="h-9 sm:h-10 w-auto object-contain"
                 />
-              </motion.div>
+              </div>
             </div>
 
             <motion.div
-              initial={{ scaleX: 0 }}
+              initial={{ scaleX: 0.25 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.75, delay: 0.15, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
               className="w-40 sm:w-56 h-[1.5px] bg-[#C70B3E] origin-center"
             />
           </motion.div>

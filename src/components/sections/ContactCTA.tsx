@@ -51,12 +51,12 @@ export function ContactCTA({
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-20 md:py-32 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
+      className="relative overflow-hidden py-12 md:py-22 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
     >
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-[var(--content-gutter)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Left Brand Question & Direct Contact */}
-          <div className="lg:col-span-6 space-y-8">
+          <div className="lg:col-span-6 space-y-5 md:space-y-6">
             <span className="text-xs uppercase tracking-[0.22em] text-[#FCFBF8]/75 font-medium block">
               {CONTACT_CONTENT.eyebrow}
             </span>

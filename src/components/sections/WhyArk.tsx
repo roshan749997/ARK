@@ -3,10 +3,10 @@ import { WHY_ARK_CONTENT } from '../../data/homeContent';
 
 export function WhyArk() {
   return (
-    <section id="why-ark" className="py-20 md:py-32 bg-[#E9E7E1]/50 border-y border-[#191A1A]/10">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 space-y-14 md:space-y-20">
+    <section id="why-ark" className="py-12 md:py-22 bg-[#E9E7E1]/50 border-y border-[#191A1A]/10">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] space-y-10 md:space-y-14">
         {/* Principle Banner */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-end pb-10 md:pb-16 border-b border-[#191A1A]/15">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 items-end pb-8 md:pb-12 border-b border-[#191A1A]/15">
           <div className="lg:col-span-7">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-3">
               The principle behind our work
@@ -31,7 +31,7 @@ export function WhyArk() {
             return (
               <div
                 key={stat.label}
-                className={`p-6 sm:p-8 space-y-3 ${
+                className={`p-5 sm:p-7 space-y-2 ${
                   isDark ? 'bg-[#191A1A] text-[#FCFBF8]' : 'bg-[#FCFBF8] text-[#191A1A]'
                 }`}
               >
@@ -63,7 +63,7 @@ export function WhyArk() {
             </MaskedLineReveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
             {WHY_ARK_CONTENT.differentiators.map((diff, idx) => (
               <div key={diff.title} className="space-y-4">
                 <HairlineDraw delay={idx * 0.05} />

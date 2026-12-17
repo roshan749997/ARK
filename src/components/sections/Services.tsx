@@ -27,8 +27,8 @@ export function Services({
   const activeService = SERVICES_CONTENT.services[activeIndex];
 
   return (
-    <section id="services" className="py-20 md:py-32 bg-[#FCFBF8]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 space-y-20">
+    <section id="services" className="py-12 md:py-22 bg-[#FCFBF8]">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] space-y-10 md:space-y-14">
         {/* Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">

@@ -25,11 +25,11 @@ export function Industries() {
   const activeSector = INDUSTRIES_CONTENT.sectors[hoveredIdx] ?? INDUSTRIES_CONTENT.sectors[0];
 
   return (
-    <section id="industries" className="py-20 md:py-32 bg-[#FCFBF8]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+    <section id="industries" className="py-12 md:py-22 bg-[#FCFBF8]">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Left Sticky Editorial Intro + Direction-Aware Live Sector Preview */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
             <div className="space-y-5">
               <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
                 {INDUSTRIES_CONTENT.eyebrow}
