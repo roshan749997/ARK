@@ -13,6 +13,8 @@ export function Hero() {
   const mediaImgRef = useRef<HTMLImageElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const stageCaptionRef = useRef<HTMLDivElement>(null);
+  const mobileOverlayRef = useRef<HTMLDivElement>(null);
+  const mobileStageCaptionRef = useRef<HTMLDivElement>(null);
   const bottomTaglineRef = useRef<HTMLSpanElement>(null);
   const pillarStripRef = useRef<HTMLDivElement>(null);
 
@@ -81,10 +83,68 @@ export function Hero() {
           .to(mediaWrapRef.current, { y: -185, duration: 0.25, ease: 'none' }, 0.75);
       });
 
-      // Mobile: Short, independent vertical sequence (no pinning)
-      mm.add('(max-width: 1023px)', () => {
+      // Mobile (height >= 680px): Dedicated 4-Stage Scroll-Controlled Portrait Hero
+      mm.add('(max-width: 1023px) and (min-height: 680px)', () => {
+        const mtl = gsap.timeline({
+          scrollTrigger: {
+            trigger: trackRef.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        // Stage 1 (0 -> 0.15): Opening portrait composition
+        mtl.to({}, { duration: 0.15 })
+          // Stage 2 (0.15 -> 0.42): Headline exits via vertical mask; portrait frame expands cleanly
+          .to(
+            [heroTextGroupRef.current, pillarStripRef.current],
+            {
+              y: -28,
+              opacity: 0,
+              clipPath: 'inset(0% 0% 100% 0%)',
+              duration: 0.22,
+              ease: 'power2.inOut',
+            },
+            0.15
+          )
+          .to(
+            mobileOverlayRef.current,
+            { opacity: 0, y: 12, duration: 0.18, ease: 'power1.out' },
+            0.18
+          )
+          .to(
+            mediaWrapRef.current,
+            {
+              y: -120,
+              height: '74dvh',
+              borderRadius: '8px',
+              duration: 0.32,
+              ease: 'power1.inOut',
+            },
+            0.2
+          )
+          .to(
+            mediaImgRef.current,
+            { scale: 1.07, y: '2%', duration: 0.55, ease: 'none' },
+            0.16
+          )
+          // Stage 3 (0.42 -> 0.78): Secondary ARK statement reveals over expanded portrait
+          .fromTo(
+            mobileStageCaptionRef.current,
+            { y: 20, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+            { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.25, ease: 'power2.out' },
+            0.45
+          )
+          // Stage 4 (0.78 -> 1.00): Seamless settle into Communication Challenges
+          .to(mediaWrapRef.current, { y: -136, duration: 0.22, ease: 'none' }, 0.78);
+      });
+
+      // Very short mobile screens (< 680px, e.g. 320x568): light parallax without pinning
+      mm.add('(max-width: 1023px) and (max-height: 679px)', () => {
         gsap.to(mediaImgRef.current, {
-          y: '5%',
+          y: '4%',
           scale: 1.03,
           ease: 'none',
           scrollTrigger: {
@@ -109,9 +169,9 @@ export function Hero() {
     <section
       id="home"
       ref={trackRef}
-      className="relative [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
+      className="relative [@media(min-height:680px)]:h-[148dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
     >
-      <div className="[@media(min-width:1024px)_and_(min-height:680px)]:sticky [@media(min-width:1024px)_and_(min-height:680px)]:top-0 [@media(min-width:1024px)_and_(min-height:680px)]:h-[100dvh] [@media(min-width:1024px)_and_(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
+      <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-0 [@media(min-height:680px)]:h-[100dvh] [@media(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
         <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full">
           {/* Unified Text Layer (Eyebrow + Headline + Supporting Copy) — exits completely in Stage B */}
           <div ref={heroTextGroupRef} className="will-change-transform">
@@ -228,7 +288,10 @@ export function Hero() {
             />
 
             {/* Mobile Unified Overlay: Concise Intro + Accessible Toggle + Primary/Secondary CTAs */}
-            <div className="sm:hidden absolute inset-x-4 bottom-4 z-20 space-y-3 text-[#FCFBF8]">
+            <div
+              ref={mobileOverlayRef}
+              className="sm:hidden absolute inset-x-4 bottom-4 z-20 space-y-3 text-[#FCFBF8]"
+            >
               <div>
                 <p
                   className={`text-[13px] leading-relaxed text-[#FCFBF8]/90 ${
@@ -261,6 +324,19 @@ export function Hero() {
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               </div>
+            </div>
+
+            {/* Mobile Stage 3 Expanded Editorial Statement (scroll-revealed) */}
+            <div
+              ref={mobileStageCaptionRef}
+              className="lg:hidden absolute inset-x-5 bottom-6 z-20 opacity-0 pointer-events-none space-y-1.5"
+            >
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#FCFBF8]/80 font-medium block">
+                Consulting · Communication · Creative services
+              </span>
+              <p className="font-serif text-3xl text-[#FCFBF8] leading-tight">
+                Thoughtful work, from start to finish.
+              </p>
             </div>
 
             {/* Stage C Expanded Editorial Caption (desktop scroll-revealed) */}

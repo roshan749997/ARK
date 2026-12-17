@@ -1,4 +1,5 @@
 import { AnimatedCounter, HairlineDraw, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { MobileSectionReveal } from '../motion/MobileMotion';
 import { WHY_ARK_CONTENT } from '../../data/homeContent';
 
 export function WhyArk() {
@@ -29,8 +30,9 @@ export function WhyArk() {
           {WHY_ARK_CONTENT.stats.map((stat, idx) => {
             const isDark = idx > 0;
             return (
-              <div
+              <MobileSectionReveal
                 key={stat.label}
+                delay={idx * 0.06}
                 className={`p-5 sm:p-7 space-y-2 ${
                   isDark ? 'bg-[#191A1A] text-[#FCFBF8]' : 'bg-[#FCFBF8] text-[#191A1A]'
                 }`}
@@ -45,7 +47,7 @@ export function WhyArk() {
                 >
                   {stat.label}
                 </p>
-              </div>
+              </MobileSectionReveal>
             );
           })}
         </div>

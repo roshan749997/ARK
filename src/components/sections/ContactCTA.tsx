@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { MagneticWrap, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { MobileSectionReveal } from '../motion/MobileMotion';
 import { CONTACT_CONTENT } from '../../data/homeContent';
 
 interface ContactCTAProps {
@@ -99,7 +100,7 @@ export function ContactCTA({
           </div>
 
           {/* Right Enquiry Form */}
-          <div className="lg:col-span-6">
+          <MobileSectionReveal className="lg:col-span-6">
             <div className="p-6 sm:p-8 md:p-10 rounded-2xl bg-[#191A1A]/25 border border-[#FCFBF8]/15">
               <p className="text-sm font-medium text-[#FCFBF8] mb-6">
                 {CONTACT_CONTENT.foundersNote}
@@ -221,7 +222,7 @@ export function ContactCTA({
                 </p>
               </form>
             </div>
-          </div>
+          </MobileSectionReveal>
         </div>
       </div>
     </section>

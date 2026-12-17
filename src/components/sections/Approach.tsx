@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
 import { EASE_EDITORIAL, HairlineDraw, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
+import { MobileChapterIndicator, MobileScrollProgress } from '../motion/MobileMotion';
 import { APPROACH_CONTENT } from '../../data/homeContent';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
 
@@ -17,33 +17,36 @@ export function Approach() {
   const sectionRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [{ activeStage, direction }, setStageState] = useState({ activeStage: 0, direction: 1 });
-  const [activeMobileStep, setActiveMobileStep] = useState<number>(0);
   const reduced = useReducedMotion();
 
   const updateStage = (nextIdx: number) => {
-    setStageState((prev) => ({
-      activeStage: nextIdx,
-      direction: nextIdx >= prev.activeStage ? 1 : -1,
-    }));
+    setStageState((prev) => {
+      if (prev.activeStage === nextIdx) return prev;
+      return {
+        activeStage: nextIdx,
+        direction: nextIdx >= prev.activeStage ? 1 : -1,
+      };
+    });
   };
 
   useGSAP(
     () => {
       if (reduced || !sectionRef.current) return;
-      const mm = gsap.matchMedia();
 
-      mm.add('(min-width: 1024px)', () => {
-        const stages = sectionRef.current?.querySelectorAll('[data-approach-stage]');
-        stages?.forEach((el, idx) => {
-          ScrollTrigger.create({
-            trigger: el,
-            start: 'top 58%',
-            end: 'bottom 42%',
-            onEnter: () => updateStage(idx),
-            onEnterBack: () => updateStage(idx),
-          });
+      // Scroll-driven stage progression on BOTH mobile and desktop
+      const stages = sectionRef.current.querySelectorAll('[data-approach-stage]');
+      stages.forEach((el, idx) => {
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 62%',
+          end: 'bottom 38%',
+          onEnter: () => updateStage(idx),
+          onEnterBack: () => updateStage(idx),
         });
+      });
 
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
         gsap.fromTo(
           progressBarRef.current,
           { scaleY: 0 },
@@ -113,60 +116,55 @@ export function Approach() {
             </div>
           </div>
 
-          {/* Mobile Interactive Timeline */}
-          <div className="lg:hidden divide-y divide-[#FCFBF8]/15 border-y border-[#FCFBF8]/15">
-            {APPROACH_CONTENT.steps.map((step, idx) => {
-              const isOpen = activeMobileStep === idx;
-              return (
-                <div key={step.number} className="py-4">
-                  <button
-                    type="button"
-                    onClick={() => setActiveMobileStep(idx)}
-                    aria-expanded={isOpen}
-                    className="w-full text-left flex items-center justify-between gap-3 py-1"
+          {/* Mobile Scroll-Driven 4-Chapter Stage + Vertical Chapters */}
+          <div className="lg:hidden space-y-4">
+            <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] z-20 bg-[#191A1A]/95 backdrop-blur-sm py-3 -mx-5 px-5 border-b border-[#FCFBF8]/10 space-y-2.5">
+              <MobileChapterIndicator
+                number={currentStep.number}
+                tag={currentStep.tag}
+                direction={direction}
+                tagClassName="text-[#FCFBF8]/70"
+              />
+              <MobileScrollProgress
+                targetRef={sectionRef}
+                trackClassName="bg-[#FCFBF8]/15"
+                barClassName="bg-[#C70B3E]"
+              />
+              <DoubleBufferedImage
+                src={STEP_IMAGES[activeStage]}
+                alt={currentStep.title}
+                direction={direction}
+                preloadSrcs={STEP_IMAGES}
+                className="h-[155px] sm:h-[210px] rounded-xl"
+              />
+            </div>
+
+            <div className="divide-y divide-[#FCFBF8]/15 border-b border-[#FCFBF8]/15">
+              {APPROACH_CONTENT.steps.map((step, idx) => {
+                const isActive = idx === activeStage;
+                return (
+                  <div
+                    key={step.number}
+                    data-approach-stage={idx}
+                    onClick={() => updateStage(idx)}
+                    className={`py-7 pl-4 border-l-2 transition-all duration-300 ${
+                      isActive
+                        ? 'opacity-100 border-[#C70B3E]'
+                        : 'opacity-55 border-transparent'
+                    }`}
                   >
-                    <div className="flex items-baseline gap-3">
+                    <div className="flex items-center gap-3 mb-2">
                       <span className="font-serif text-2xl text-[#C70B3E]">{step.number}</span>
-                      <div>
-                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#FCFBF8]/55 block">
-                          {step.tag}
-                        </span>
-                        <h3 className="font-serif text-2xl text-[#FCFBF8]">{step.title}</h3>
-                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#FCFBF8]/65">
+                        / {step.tag}
+                      </span>
                     </div>
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 text-[#FCFBF8]/60 transition-transform duration-300 ${
-                        isOpen ? 'rotate-180 text-[#C70B3E]' : ''
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pt-3 pb-2 pl-9 space-y-3">
-                          <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#FCFBF8]/5">
-                            <img
-                              src={STEP_IMAGES[idx]}
-                              alt={step.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <p className="text-sm text-[#FCFBF8]/75 leading-relaxed">
-                            {step.description}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+                    <h3 className="font-serif text-2xl text-[#FCFBF8] mb-2">{step.title}</h3>
+                    <p className="text-sm text-[#FCFBF8]/75 leading-relaxed">{step.description}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Desktop Scroll-Controlled Chapters with Scrubbed Progress Rail */}

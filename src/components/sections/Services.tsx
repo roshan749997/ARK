@@ -3,6 +3,7 @@ import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
+import { MobileImageReveal } from '../motion/MobileMotion';
 import { SERVICES_CONTENT } from '../../data/homeContent';
 
 const SERVICE_IMAGES = SERVICES_CONTENT.services.map((s) => s.image);
@@ -139,67 +140,76 @@ export function Services({
           </div>
         </div>
 
-        {/* Mobile & Tablet Accessible Accordion */}
-        <div className="lg:hidden divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
-          {SERVICES_CONTENT.services.map((service, idx) => {
-            const isOpen = mobileOpenIndex === idx;
-            return (
-              <div key={service.number} className="py-5">
-                <button
-                  type="button"
-                  onClick={() => setMobileOpenIndex(isOpen ? null : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full text-left flex items-center justify-between gap-4 py-2"
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-serif text-xl text-[#C70B3E]">{service.number}</span>
-                    <h3 className="font-serif text-2xl text-[#191A1A]">{service.title}</h3>
-                  </div>
-                  <ChevronDown
-                    className={`w-5 h-5 shrink-0 text-[#6C6C68] transition-transform duration-300 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
+        {/* Mobile & Tablet Accessible Accordion with Shared Marker & Image Reveal */}
+        <LayoutGroup id="services-mobile-accordion">
+          <div className="lg:hidden divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
+            {SERVICES_CONTENT.services.map((service, idx) => {
+              const isOpen = mobileOpenIndex === idx;
+              return (
+                <div key={service.number} className="relative py-4">
                   {isOpen && (
                     <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
+                      layoutId="service-mobile-active"
                       transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                      className="overflow-hidden"
-                    >
-                      <div className="pt-4 pb-2 space-y-4">
-                        <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#E9E7E1]">
-                          <img
+                      className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#C70B3E]"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpenIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full text-left pl-3.5 flex items-center justify-between gap-4 py-1.5 active:scale-[0.99] transition-transform"
+                  >
+                    <div className="flex items-baseline gap-3.5">
+                      <span className={`font-serif text-xl transition-colors ${isOpen ? 'text-[#C70B3E]' : 'text-[#6C6C68]'}`}>
+                        {service.number}
+                      </span>
+                      <h3 className="font-serif text-2xl text-[#191A1A]">{service.title}</h3>
+                    </div>
+                    <ChevronDown
+                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180 text-[#C70B3E]' : 'text-[#6C6C68]'
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-3.5 pb-2 pl-3.5 space-y-3.5">
+                          <MobileImageReveal
                             src={service.image}
                             alt={service.title}
-                            className="w-full h-full object-cover"
+                            className="rounded-xl"
                           />
+                          <p className="text-sm font-medium text-[#191A1A]/80">{service.summary}</p>
+                          <p className="text-sm text-[#6C6C68] leading-relaxed">{service.details}</p>
+                          <button
+                            type="button"
+                            onClick={() => onOpenScope?.()}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C70B3E] pt-1"
+                          >
+                            <span>
+                              {selectedCount > 0
+                                ? `Review my scope (${selectedCount})`
+                                : 'Build your scope'}
+                            </span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </button>
                         </div>
-                        <p className="text-sm font-medium text-[#191A1A]/80">{service.summary}</p>
-                        <p className="text-sm text-[#6C6C68] leading-relaxed">{service.details}</p>
-                        <button
-                          type="button"
-                          onClick={() => onOpenScope?.()}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C70B3E] pt-1"
-                        >
-                          <span>
-                            {selectedCount > 0
-                              ? `Review my scope (${selectedCount})`
-                              : 'Build your scope'}
-                          </span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Two Engagement Models */}
         <div className="pt-12 border-t border-[#191A1A]/15">

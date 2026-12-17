@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { EASE_EDITORIAL, EditorialImageMask, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { MobileSectionReveal } from '../motion/MobileMotion';
 import { ABOUT_CONTENT } from '../../data/homeContent';
 import { gsap, useGSAP } from '../../lib/scrollEngine';
 
@@ -49,6 +50,40 @@ export function AboutArk() {
           }
         );
       });
+
+      mm.add('(max-width: 1023px)', () => {
+        gsap.fromTo(
+          photoParallaxRef.current,
+          { y: -12, scale: 0.98 },
+          {
+            y: 12,
+            scale: 1.01,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: photoParallaxRef.current,
+              start: 'top 90%',
+              end: 'bottom 20%',
+              scrub: 0.5,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ambitionParallaxRef.current,
+          { y: 14, opacity: 0.85 },
+          {
+            y: -8,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: ambitionParallaxRef.current,
+              start: 'top 92%',
+              end: 'bottom 40%',
+              scrub: 0.5,
+            },
+          }
+        );
+      });
     },
     { scope: sectionRef, dependencies: [reduced] }
   );
@@ -73,7 +108,7 @@ export function AboutArk() {
             </p>
 
             {/* Mobile collapsible perspective */}
-            <div className="lg:hidden pt-4 border-t border-[#191A1A]/15">
+            <MobileSectionReveal className="lg:hidden pt-4 border-t border-[#191A1A]/15">
               <button
                 type="button"
                 onClick={() => setShowPerspective(!showPerspective)}
@@ -103,7 +138,7 @@ export function AboutArk() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </MobileSectionReveal>
 
             {/* Desktop always-visible perspective */}
             <div className="hidden lg:block pt-6 border-t border-[#191A1A]/15 space-y-4">

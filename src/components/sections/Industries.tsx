@@ -47,18 +47,20 @@ export function Industries() {
               </span>
             </div>
 
-            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]">
-              <DoubleBufferedImage
-                src={activeSector.image}
-                alt={activeSector.name}
-                direction={direction}
-                preloadSrcs={SECTOR_IMAGES}
-                className="w-full h-full"
-              />
-              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#191A1A]/65 via-transparent to-transparent pointer-events-none" />
-              <p className="absolute bottom-4 left-5 right-5 z-20 text-xs uppercase tracking-[0.18em] text-[#FCFBF8]/95 font-medium pointer-events-none">
-                {activeSector.name}
-              </p>
+            <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] lg:static z-20 bg-[#FCFBF8]/95 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none py-2 lg:py-0 -mx-5 px-5 lg:mx-0 lg:px-0">
+              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]">
+                <DoubleBufferedImage
+                  src={activeSector.image}
+                  alt={activeSector.name}
+                  direction={direction}
+                  preloadSrcs={SECTOR_IMAGES}
+                  className="w-full h-full"
+                />
+                <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#191A1A]/65 via-transparent to-transparent pointer-events-none" />
+                <p className="absolute bottom-4 left-5 right-5 z-20 text-xs uppercase tracking-[0.18em] text-[#FCFBF8]/95 font-medium pointer-events-none">
+                  {activeSector.name}
+                </p>
+              </div>
             </div>
           </div>
 

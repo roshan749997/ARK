@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
+import { MobileChapterIndicator, MobileScrollProgress } from '../motion/MobileMotion';
 import { CHALLENGES_CONTENT } from '../../data/homeContent';
 import { ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
 
@@ -62,6 +63,23 @@ export function CommunicationChallenges() {
               {CHALLENGES_CONTENT.subheadline}
             </p>
 
+            {/* Mobile Scroll-Linked Sticky Stage (Chapter Indicator + Progress + DoubleBufferedImage) */}
+            <div className="lg:hidden [@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-3 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2.5">
+              <MobileChapterIndicator
+                number={currentStage.number}
+                tag={currentStage.tag}
+                direction={direction}
+              />
+              <MobileScrollProgress targetRef={sectionRef} />
+              <DoubleBufferedImage
+                src={STAGE_IMAGES[activeStage]}
+                alt={currentStage.title}
+                direction={direction}
+                preloadSrcs={STAGE_IMAGES}
+                className="h-[155px] sm:h-[210px] rounded-xl"
+              />
+            </div>
+
             {/* Desktop Stage Visual Preview + Animated Index */}
             <div className="hidden lg:block pt-4 space-y-4">
               <div className="flex items-baseline justify-between">
@@ -100,29 +118,20 @@ export function CommunicationChallenges() {
                 <div
                   key={item.number}
                   data-challenge-stage={idx}
-                  className={`py-8 md:py-12 lg:pl-6 lg:border-l-2 transition-all duration-400 ${
+                  className={`py-7 md:py-12 pl-4 lg:pl-6 border-l-2 transition-all duration-400 ${
                     isActive
-                      ? 'lg:opacity-100 lg:border-[#C70B3E]'
-                      : 'lg:opacity-65 lg:border-transparent'
+                      ? 'opacity-100 border-[#C70B3E]'
+                      : 'opacity-55 lg:opacity-65 border-transparent'
                   }`}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 items-start">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start">
                     <div className="sm:col-span-4 flex items-center gap-3">
-                      <span className="font-serif text-3xl text-[#C70B3E]">{item.number}</span>
+                      <span className="font-serif text-2xl sm:text-3xl text-[#C70B3E]">{item.number}</span>
                       <span className="text-xs uppercase tracking-[0.2em] text-[#6C6C68] font-medium">
                         / {item.tag}
                       </span>
                     </div>
-                    <div className="sm:col-span-8 space-y-4">
-                      <div className="lg:hidden aspect-[16/10] rounded-xl overflow-hidden bg-[#E9E7E1]">
-                        <img
-                          src={STAGE_IMAGES[idx]}
-                          alt={item.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                    <div className="sm:col-span-8 space-y-3">
                       <h3 className="font-serif text-2xl md:text-4xl text-[#191A1A] leading-snug">
                         {item.title}
                       </h3>

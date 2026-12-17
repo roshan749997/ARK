@@ -12,6 +12,7 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
   const sectionRef = useRef<HTMLElement>(null);
   const pinWrapRef = useRef<HTMLDivElement>(null);
   const progressLineRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const [{ activeProject, direction }, setProjectState] = useState({
     activeProject: 0,
     direction: 1,
@@ -190,58 +191,111 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
           </div>
         </div>
 
-        {/* Mobile Native Horizontal Swipe Showcase */}
-        <div className="lg:hidden space-y-4">
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#FCFBF8]/55">
-            <span>Selected engagements</span>
-            <span>Swipe →</span>
-          </div>
-
-          <div className="overflow-x-auto -mx-5 px-5">
-            <div className="flex gap-5 snap-x snap-mandatory pb-2 w-max">
-              {WORK_CONTENT.cases.map((item) => (
-                <article
-                  key={item.number}
-                  className="group w-[86vw] sm:w-[74vw] shrink-0 snap-center"
+        {/* Mobile Interactive Stage + Swipe Gesture + Project Index */}
+        <div
+          className="lg:hidden space-y-4"
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+            const dx = endX - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(dx) < 36) return;
+            if (dx < 0 && activeProject < WORK_CONTENT.cases.length - 1) {
+              selectProject(activeProject + 1);
+            } else if (dx > 0 && activeProject > 0) {
+              selectProject(activeProject - 1);
+            }
+          }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono text-[#FCFBF8]/90">
+                0{activeProject + 1} / 0{WORK_CONTENT.cases.length}
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-[#FCFBF8]/45">
+                · Swipe or tap
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {WORK_CONTENT.cases.map((c, idx) => (
+                <button
+                  key={c.number}
+                  type="button"
+                  onClick={() => selectProject(idx)}
+                  aria-label={`Mobile preview ${c.client}`}
+                  className={`text-[11px] font-mono px-2 py-1 rounded transition-colors ${
+                    idx === activeProject
+                      ? 'bg-[#C70B3E] text-[#FCFBF8]'
+                      : 'bg-[#FCFBF8]/10 text-[#FCFBF8]/60'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectCase?.(item)}
-                    className="w-full text-left space-y-4 focus:outline-none"
-                  >
-                    <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
-                      <img
-                        src={item.image}
-                        alt={item.client}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/55 via-transparent to-transparent" />
-                      <span className="absolute top-4 left-4 font-serif text-3xl text-[#FCFBF8]/90">
-                        {item.number}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium block">
-                        {item.category}
-                      </span>
-                      <h3 className="font-serif text-3xl text-[#FCFBF8] leading-tight">
-                        {item.client}
-                      </h3>
-                      <p className="text-sm text-[#FCFBF8]/75 leading-relaxed">
-                        {item.description}
-                      </p>
-                      <span className="inline-flex items-center gap-2 pt-1 text-xs uppercase tracking-[0.18em] text-[#FCFBF8]">
-                        <span>View Case Study</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </span>
-                    </div>
-                  </button>
-                </article>
+                  {c.number}
+                </button>
               ))}
             </div>
+          </div>
+
+          <div className="w-full h-[2px] bg-[#FCFBF8]/15 overflow-hidden">
+            <motion.div
+              animate={{ scaleX: (activeProject + 1) / WORK_CONTENT.cases.length }}
+              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+              className="w-full h-full bg-[#C70B3E] origin-left"
+            />
+          </div>
+
+          <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
+            <button
+              type="button"
+              onClick={() => onSelectCase?.(activeItem)}
+              aria-label={`Open mobile case study for ${activeItem.client}`}
+              className="relative w-full h-full block text-left focus:outline-none"
+            >
+              <DoubleBufferedImage
+                src={activeItem.image}
+                alt={activeItem.client}
+                direction={direction}
+                preloadSrcs={WORK_IMAGES}
+                className="w-full h-full"
+              />
+              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#191A1A]/60 via-transparent to-transparent pointer-events-none" />
+              <span className="absolute top-3.5 left-4 z-20 font-serif text-3xl text-[#FCFBF8]/95 pointer-events-none">
+                {activeItem.number}
+              </span>
+            </button>
+          </div>
+
+          <div className="overflow-hidden min-h-[168px]">
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={`mobile-${activeItem.number}`}
+                initial={reduced ? { opacity: 1 } : { opacity: 0, y: direction > 0 ? 14 : -14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: direction > 0 ? -10 : 10 }}
+                transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+                className="space-y-2.5"
+              >
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#C70B3E] font-medium block">
+                  {activeItem.category}
+                </span>
+                <h3 className="font-serif text-3xl text-[#FCFBF8] leading-tight">
+                  {activeItem.client}
+                </h3>
+                <p className="text-sm text-[#FCFBF8]/75 leading-relaxed">
+                  {activeItem.description}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSelectCase?.(activeItem)}
+                  className="inline-flex items-center gap-2 pt-1.5 text-xs uppercase tracking-[0.18em] text-[#FCFBF8] active:text-[#C70B3E]"
+                >
+                  <span>View Case Study</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
