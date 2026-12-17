@@ -1,112 +1,131 @@
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Reveal } from '../motion/Reveal';
-import { ClipImageReveal, MaskedTextReveal, ScrollScrubScale } from '../motion/MotionPrimitives';
+import { useReducedMotion } from 'framer-motion';
+import { MaskedLineReveal } from '../motion/MotionPrimitives';
 import { WORK_CONTENT, type CaseStudy } from '../../data/homeContent';
+import { gsap, useGSAP } from '../../lib/scrollEngine';
 
 export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) => void }) {
-  const gridRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinWrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: gridRef,
-    offset: ['start end', 'end start'],
-  });
-  const evenColY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [28, -28]);
-  const oddColY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-12, 16]);
+
+  useGSAP(
+    () => {
+      if (reduced || !sectionRef.current || !trackRef.current || !pinWrapRef.current) return;
+      const mm = gsap.matchMedia();
+
+      // Desktop: Scroll-controlled horizontal portfolio showcase
+      mm.add('(min-width: 1024px)', () => {
+        const track = trackRef.current!;
+        const wrap = pinWrapRef.current!;
+        const getDistance = () => Math.max(0, track.scrollWidth - wrap.clientWidth + 48);
+
+        gsap.to(track, {
+          x: () => -getDistance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: pinWrapRef.current,
+            start: 'top 10%',
+            end: () => `+=${getDistance()}`,
+            pin: true,
+            scrub: 0.75,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
+        });
+      });
+    },
+    { scope: sectionRef, dependencies: [reduced] }
+  );
+
   return (
-    <section id="work" className="py-20 md:py-32 bg-[#191A1A] text-[#FCFBF8]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 space-y-16">
-        {/* Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+    <section
+      id="work"
+      ref={sectionRef}
+      className="py-20 md:py-28 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 mb-10 md:mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-7">
-            <Reveal>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-4">
-                {WORK_CONTENT.eyebrow}
-              </span>
-            </Reveal>
-            <MaskedTextReveal>
+            <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-3">
+              {WORK_CONTENT.eyebrow}
+            </span>
+            <MaskedLineReveal>
               <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.04] text-[#FCFBF8]">
                 {WORK_CONTENT.headline}
               </h2>
-            </MaskedTextReveal>
+            </MaskedLineReveal>
           </div>
           <div className="lg:col-span-5">
-            <Reveal delay={0.1}>
-              <p className="text-base md:text-lg text-[#FCFBF8]/75 leading-relaxed">
-                {WORK_CONTENT.description}
-              </p>
-            </Reveal>
+            <p className="text-sm sm:text-base md:text-lg text-[#FCFBF8]/75 leading-relaxed">
+              {WORK_CONTENT.description}
+            </p>
           </div>
         </div>
+      </div>
 
+      {/* Desktop Pinned Horizontal Track / Mobile Native Snap Swipe */}
+      <div ref={pinWrapRef} className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
         {/* Mobile swipe hint */}
-        <div className="flex md:hidden items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#FCFBF8]/50">
+        <div className="flex lg:hidden items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#FCFBF8]/50 mb-4">
           <span>Selected engagements</span>
           <span>Swipe →</span>
         </div>
 
-        {/* Editorial Case Studies: Horizontal snap-scroll on mobile, 2-col asymmetric parallax grid on desktop */}
         <div
-          ref={gridRef}
-          className="flex md:grid md:grid-cols-2 gap-5 md:gap-10 lg:gap-14 overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-4 md:pb-0"
+          ref={trackRef}
+          className="flex gap-6 lg:gap-12 overflow-x-auto lg:overflow-visible snap-x snap-mandatory -mx-5 px-5 lg:mx-0 lg:px-0 pb-4 lg:pb-0 will-change-transform"
         >
-          {WORK_CONTENT.cases.map((item, idx) => (
-            <motion.div
+          {WORK_CONTENT.cases.map((item) => (
+            <article
               key={item.number}
-              style={{ y: idx % 2 === 1 ? evenColY : oddColY }}
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: false, amount: 0.12 }}
-              transition={{ type: 'spring', stiffness: 110, damping: 18, delay: idx * 0.08 }}
-              whileHover={{ y: -8 }}
-              whileTap={{ scale: 0.98 }}
-              className="group space-y-4 md:space-y-5 w-[82vw] sm:w-[70vw] md:w-auto shrink-0 snap-center will-change-transform"
+              className="group w-[84vw] sm:w-[70vw] lg:w-[46vw] lg:max-w-[660px] shrink-0 snap-center"
             >
               <button
                 type="button"
                 onClick={() => onSelectCase?.(item)}
-                className="w-full text-left space-y-4 md:space-y-5 focus:outline-none"
+                className="w-full text-left space-y-5 focus:outline-none"
               >
-                <ScrollScrubScale>
-                  <div className="relative rounded-2xl overflow-hidden">
-                    <ClipImageReveal
-                      src={item.image}
-                      alt={item.client}
-                      aspectClass="aspect-[16/10]"
-                      delay={idx * 0.06}
-                      className="rounded-2xl transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#191A1A]/75 backdrop-blur-sm text-xs font-medium text-[#FCFBF8]">
-                      {item.number}
-                    </div>
-                    <div className="hidden md:flex absolute bottom-4 right-4 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C70B3E] text-[#FCFBF8] text-xs font-medium opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                      <span>View Case Study</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </div>
+                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
+                  <img
+                    src={item.image}
+                    alt={item.client}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/50 via-transparent to-transparent" />
+                  <span className="absolute top-4 left-4 font-serif text-3xl text-[#FCFBF8]/90">
+                    {item.number}
+                  </span>
+                  <div className="hidden md:flex absolute bottom-4 right-4 items-center gap-1.5 px-4 py-2 rounded-full bg-[#C70B3E] text-[#FCFBF8] text-xs font-medium opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                    <span>View Case Study</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
                   </div>
-                </ScrollScrubScale>
+                </div>
 
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium">
                       {item.category}
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#FCFBF8]/50 group-hover:text-[#FCFBF8] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="w-4 h-4 text-[#FCFBF8]/50 group-hover:text-[#FCFBF8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
-                  <h3 className="font-serif text-3xl text-[#FCFBF8] group-hover:text-[#FCFBF8]/90">
+                  <h3 className="font-serif text-3xl md:text-4xl text-[#FCFBF8]">
                     {item.client}
                   </h3>
-                  <p className="text-sm md:text-base text-[#FCFBF8]/70 leading-relaxed">
+                  <p className="text-sm md:text-base text-[#FCFBF8]/70 leading-relaxed max-w-xl">
                     {item.description}
                   </p>
                 </div>
               </button>
-            </motion.div>
+            </article>
           ))}
         </div>
 
-        <Reveal className="pt-8 border-t border-[#FCFBF8]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mt-10 pt-8 border-t border-[#FCFBF8]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <p className="text-sm text-[#FCFBF8]/60 italic">{WORK_CONTENT.note}</p>
           <a
             href="#contact"
@@ -115,7 +134,7 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
             <span>Discuss a mandate</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

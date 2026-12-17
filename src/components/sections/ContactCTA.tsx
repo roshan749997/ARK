@@ -1,8 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
-import { Reveal } from '../motion/Reveal';
-import { MaskedTextReveal, MagneticWrap } from '../motion/MotionPrimitives';
+import { MagneticWrap, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { CONTACT_CONTENT } from '../../data/homeContent';
 
 interface ContactCTAProps {
@@ -22,7 +20,6 @@ export function ContactCTA({
   const [org, setOrg] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (caseBriefTopic) {
@@ -56,44 +53,29 @@ export function ContactCTA({
       id="contact"
       className="relative overflow-hidden py-20 md:py-32 bg-gradient-to-br from-[#8F082C] via-[#A30933] to-[#6E0520] text-[#FCFBF8]"
     >
-      {/* Lightweight breathing ambient glow (no heavy blur filter) */}
-      <motion.div
-        animate={
-          reduced
-            ? undefined
-            : { scale: [1, 1.12, 1], opacity: [0.25, 0.45, 0.25] }
-        }
-        transition={reduced ? undefined : { duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        style={{
-          background: 'radial-gradient(circle, rgba(252,251,248,0.16) 0%, rgba(252,251,248,0) 70%)',
-        }}
-        className="pointer-events-none absolute -top-32 -right-32 w-[480px] h-[480px] rounded-full will-change-transform"
-      />
       <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Brand Question & Direct Contact */}
           <div className="lg:col-span-6 space-y-8">
-            <Reveal>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#FCFBF8]/75 font-medium block mb-4">
-                {CONTACT_CONTENT.eyebrow}
-              </span>
-            </Reveal>
-            <MaskedTextReveal>
+            <span className="text-xs uppercase tracking-[0.22em] text-[#FCFBF8]/75 font-medium block">
+              {CONTACT_CONTENT.eyebrow}
+            </span>
+            <MaskedLineReveal>
               <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.04] text-[#FCFBF8]">
                 {CONTACT_CONTENT.headline}
               </h2>
-            </MaskedTextReveal>
+            </MaskedLineReveal>
 
-            <Reveal delay={0.1} className="space-y-4">
+            <div className="space-y-4">
               <h3 className="font-serif text-2xl md:text-3xl text-[#FCFBF8]/90">
                 {CONTACT_CONTENT.subheadline}
               </h3>
               <p className="text-base md:text-lg text-[#FCFBF8]/75 leading-relaxed max-w-lg">
                 {CONTACT_CONTENT.description}
               </p>
-            </Reveal>
+            </div>
 
-            <Reveal delay={0.15} className="pt-6 border-t border-[#FCFBF8]/20 space-y-4">
+            <div className="pt-6 border-t border-[#FCFBF8]/20 space-y-4">
               <p className="text-xs uppercase tracking-[0.18em] text-[#FCFBF8]/70 font-medium">
                 Reach Us · Ark Operations
               </p>
@@ -113,15 +95,12 @@ export function ContactCTA({
                   <span>{CONTACT_CONTENT.phone}</span>
                 </a>
               </div>
-            </Reveal>
+            </div>
           </div>
 
           {/* Right Enquiry Form */}
           <div className="lg:col-span-6">
-            <Reveal
-              delay={0.12}
-              className="p-6 sm:p-8 md:p-10 rounded-2xl bg-[#191A1A]/25 backdrop-blur-sm border border-[#FCFBF8]/15"
-            >
+            <div className="p-6 sm:p-8 md:p-10 rounded-2xl bg-[#191A1A]/25 border border-[#FCFBF8]/15">
               <p className="text-sm font-medium text-[#FCFBF8] mb-6">
                 {CONTACT_CONTENT.foundersNote}
               </p>
@@ -241,7 +220,7 @@ export function ContactCTA({
                   {CONTACT_CONTENT.prototypeNote}
                 </p>
               </form>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>

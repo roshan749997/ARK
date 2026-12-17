@@ -1,50 +1,118 @@
-import { motion, AnimatePresence, useScroll, useSpring, useReducedMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { Reveal } from '../motion/Reveal';
-import {
-  MaskedTextReveal,
-  StaggerGroup,
-  StaggerItem,
-  HairlineDraw,
-  EASE_EDITORIAL,
-} from '../motion/MotionPrimitives';
+import { EASE_EDITORIAL, HairlineDraw, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { APPROACH_CONTENT } from '../../data/homeContent';
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
+
+const STEP_IMAGES = [
+  '/images/approach-01.jpg',
+  '/images/approach-02.jpg',
+  '/images/approach-03.jpg',
+  '/images/approach-04.jpg',
+];
 
 export function Approach() {
-  const listRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const [activeStage, setActiveStage] = useState(0);
   const [activeMobileStep, setActiveMobileStep] = useState<number>(0);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    offset: ['start 75%', 'end 75%'],
-  });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 160, damping: 28 });
+
+  useGSAP(
+    () => {
+      if (reduced || !sectionRef.current) return;
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        const stages = sectionRef.current?.querySelectorAll('[data-approach-stage]');
+        stages?.forEach((el, idx) => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 55%',
+            end: 'bottom 45%',
+            onEnter: () => setActiveStage(idx),
+            onEnterBack: () => setActiveStage(idx),
+          });
+        });
+
+        gsap.fromTo(
+          progressBarRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 60%',
+              end: 'bottom 70%',
+              scrub: 0.4,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef, dependencies: [reduced] }
+  );
+
+  const currentStep = APPROACH_CONTENT.steps[activeStage] ?? APPROACH_CONTENT.steps[0];
 
   return (
-    <section id="approach" className="py-16 md:py-32 bg-[#191A1A] text-[#FCFBF8]">
+    <section id="approach" ref={sectionRef} className="py-20 md:py-32 bg-[#191A1A] text-[#FCFBF8]">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* Sticky Left Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4 md:space-y-6">
-            <Reveal>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-3">
-                {APPROACH_CONTENT.eyebrow}
-              </span>
-            </Reveal>
-            <MaskedTextReveal>
+          {/* Desktop Sticky Visual Storytelling Canvas */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+            <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
+              {APPROACH_CONTENT.eyebrow}
+            </span>
+            <MaskedLineReveal>
               <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.04] text-[#FCFBF8]">
                 {APPROACH_CONTENT.headline}
               </h2>
-            </MaskedTextReveal>
-            <Reveal delay={0.1}>
-              <p className="text-sm sm:text-base md:text-lg text-[#FCFBF8]/70 leading-relaxed max-w-md">
-                {APPROACH_CONTENT.description}
-              </p>
-            </Reveal>
+            </MaskedLineReveal>
+            <p className="text-sm sm:text-base md:text-lg text-[#FCFBF8]/70 leading-relaxed max-w-md">
+              {APPROACH_CONTENT.description}
+            </p>
+
+            {/* Desktop Live Chapter Visual + Stage Counter */}
+            <div className="hidden lg:block pt-4 space-y-4">
+              <div className="flex items-baseline justify-between">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={currentStep.number}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+                    className="font-serif text-5xl text-[#C70B3E]"
+                  >
+                    {currentStep.number}
+                  </motion.span>
+                </AnimatePresence>
+                <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60">
+                  / {currentStep.tag}
+                </span>
+              </div>
+
+              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={STEP_IMAGES[activeStage]}
+                    src={STEP_IMAGES[activeStage]}
+                    alt={currentStep.title}
+                    initial={{ opacity: 0, clipPath: 'inset(0 0 12% 0)', scale: 1.05 }}
+                    animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+                    className="w-full h-full object-cover"
+                  />
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
 
-          {/* Mobile Interactive Tap-to-Expand Steps */}
+          {/* Mobile Interactive Timeline */}
           <div className="lg:hidden divide-y divide-[#FCFBF8]/15 border-y border-[#FCFBF8]/15">
             {APPROACH_CONTENT.steps.map((step, idx) => {
               const isOpen = activeMobileStep === idx;
@@ -80,9 +148,18 @@ export function Approach() {
                         transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
                         className="overflow-hidden"
                       >
-                        <p className="pt-3 pb-2 pl-9 text-sm text-[#FCFBF8]/75 leading-relaxed">
-                          {step.description}
-                        </p>
+                        <div className="pt-3 pb-2 pl-9 space-y-3">
+                          <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#FCFBF8]/5">
+                            <img
+                              src={STEP_IMAGES[idx]}
+                              alt={step.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <p className="text-sm text-[#FCFBF8]/75 leading-relaxed">
+                            {step.description}
+                          </p>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -91,63 +168,45 @@ export function Approach() {
             })}
           </div>
 
-          {/* Desktop Sequential Steps with Scroll-Linked Vertical Crimson Progress Line */}
-          <div ref={listRef} className="hidden lg:block lg:col-span-7 relative pl-8">
+          {/* Desktop Scroll-Controlled Chapters with Scrubbed Progress Rail */}
+          <div className="hidden lg:block lg:col-span-7 relative pl-8">
             <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#FCFBF8]/10">
-              <motion.div
-                style={{ scaleY: reduced ? 1 : scaleY }}
-                className="w-full h-full bg-[#C70B3E] origin-top"
+              <div
+                ref={progressBarRef}
+                className="w-full h-full bg-[#C70B3E] origin-top will-change-transform"
               />
             </div>
 
-            <StaggerGroup className="space-y-2">
+            <div className="space-y-2">
               {APPROACH_CONTENT.steps.map((step, idx) => {
-                const stepImages = [
-                  '/images/approach-01.jpg',
-                  '/images/approach-02.jpg',
-                  '/images/approach-03.jpg',
-                  '/images/approach-04.jpg',
-                ];
+                const isActive = idx === activeStage;
                 return (
-                  <StaggerItem key={step.number} className="py-10 group">
+                  <div
+                    key={step.number}
+                    data-approach-stage={idx}
+                    className={`py-14 transition-opacity duration-500 ${
+                      isActive ? 'opacity-100' : 'opacity-45'
+                    }`}
+                  >
                     <div className="flex items-center gap-3 mb-4">
-                      <motion.span
-                        initial={{ scale: 0.75, opacity: 0 }}
-                        whileInView={{ scale: 1, opacity: 1 }}
-                        viewport={{ once: false, amount: 0.2 }}
-                        transition={{ type: 'spring', stiffness: 240, damping: 16 }}
-                        className="font-serif text-3xl text-[#C70B3E] inline-block transition-transform duration-300 group-hover:translate-x-1"
-                      >
-                        {step.number}
-                      </motion.span>
+                      <span className="font-serif text-3xl text-[#C70B3E]">{step.number}</span>
                       <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60 font-medium">
                         / {step.tag}
                       </span>
                     </div>
-                    <div className="grid grid-cols-12 gap-6 items-start mb-8">
-                      <div className="col-span-4 aspect-[4/3] rounded-xl overflow-hidden bg-[#FCFBF8]/5">
-                        <img
-                          src={stepImages[idx]}
-                          alt={step.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="col-span-8 space-y-2">
-                        <h3 className="font-serif text-3xl text-[#FCFBF8]">{step.title}</h3>
-                        <p className="text-base text-[#FCFBF8]/75 leading-relaxed">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
+                    <h3 className="font-serif text-3xl xl:text-4xl text-[#FCFBF8] mb-3">
+                      {step.title}
+                    </h3>
+                    <p className="text-base text-[#FCFBF8]/75 leading-relaxed mb-10">
+                      {step.description}
+                    </p>
                     {idx < APPROACH_CONTENT.steps.length - 1 && (
                       <HairlineDraw className="bg-[#FCFBF8]/15" delay={0.05} />
                     )}
-                  </StaggerItem>
+                  </div>
                 );
               })}
-            </StaggerGroup>
+            </div>
           </div>
         </div>
       </div>

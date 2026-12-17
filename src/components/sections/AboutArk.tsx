@@ -1,38 +1,78 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { Reveal } from '../motion/Reveal';
-import { MaskedTextReveal, ParallaxFrame, ScrollScrubScale, ScrollTilt3D, EASE_EDITORIAL } from '../motion/MotionPrimitives';
+import { EASE_EDITORIAL, EditorialImageMask, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { ABOUT_CONTENT } from '../../data/homeContent';
+import { gsap, useGSAP } from '../../lib/scrollEngine';
 
 export function AboutArk() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const photoParallaxRef = useRef<HTMLDivElement>(null);
+  const ambitionParallaxRef = useRef<HTMLDivElement>(null);
   const [openFounder, setOpenFounder] = useState<number | null>(null);
   const [showPerspective, setShowPerspective] = useState(false);
+  const reduced = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (reduced || !sectionRef.current) return;
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        gsap.fromTo(
+          photoParallaxRef.current,
+          { y: -22 },
+          {
+            y: 22,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ambitionParallaxRef.current,
+          { y: 18 },
+          {
+            y: -18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef, dependencies: [reduced] }
+  );
 
   return (
-    <section id="about" className="py-16 md:py-32">
+    <section id="about" ref={sectionRef} className="py-20 md:py-32 bg-[#FCFBF8]">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 space-y-16 md:space-y-24">
-        {/* Magazine-Style Asymmetric Spread */}
+        {/* Magazine-Style Asymmetric Spread with Foreground/Background Depth */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6 md:space-y-8">
-            <Reveal>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-3">
-                {ABOUT_CONTENT.eyebrow}
-              </span>
-            </Reveal>
-            <MaskedTextReveal>
+            <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
+              {ABOUT_CONTENT.eyebrow}
+            </span>
+            <MaskedLineReveal>
               <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.04] text-[#191A1A]">
                 {ABOUT_CONTENT.headline}
               </h2>
-            </MaskedTextReveal>
+            </MaskedLineReveal>
 
-            <Reveal delay={0.1}>
-              <p className="text-base sm:text-lg md:text-xl text-[#191A1A]/85 leading-relaxed">
-                {ABOUT_CONTENT.lead}
-              </p>
-            </Reveal>
+            <p className="text-base sm:text-lg md:text-xl text-[#191A1A]/85 leading-relaxed">
+              {ABOUT_CONTENT.lead}
+            </p>
 
-            {/* Mobile collapsible perspective toggle */}
+            {/* Mobile collapsible perspective */}
             <div className="lg:hidden pt-4 border-t border-[#191A1A]/15">
               <button
                 type="button"
@@ -66,7 +106,7 @@ export function AboutArk() {
             </div>
 
             {/* Desktop always-visible perspective */}
-            <Reveal delay={0.15} className="hidden lg:block pt-6 border-t border-[#191A1A]/15 space-y-4">
+            <div className="hidden lg:block pt-6 border-t border-[#191A1A]/15 space-y-4">
               <p className="text-xs uppercase tracking-[0.2em] text-[#6C6C68] font-medium">
                 {ABOUT_CONTENT.perspectiveTitle}
               </p>
@@ -76,54 +116,52 @@ export function AboutArk() {
               <p className="text-base text-[#6C6C68] leading-relaxed">
                 {ABOUT_CONTENT.perspectiveBody}
               </p>
-            </Reveal>
+            </div>
           </div>
 
-          <div className="lg:col-span-6 space-y-5 md:space-y-6">
-            <ScrollTilt3D>
-              <ParallaxFrame
+          <div className="lg:col-span-6 space-y-6">
+            <div ref={photoParallaxRef} className="will-change-transform">
+              <EditorialImageMask
                 src="/images/about-documentary.jpg"
                 alt="Ark strategists reviewing editorial layouts and communication strategy"
-                className="aspect-[16/10] md:aspect-[4/3] rounded-2xl"
+                aspectClass="aspect-[16/10] md:aspect-[4/3]"
+                className="rounded-2xl"
               />
-            </ScrollTilt3D>
-            <ScrollScrubScale className="pt-4 md:pt-6 border-t border-[#191A1A]/15">
+            </div>
+
+            <div
+              ref={ambitionParallaxRef}
+              className="pt-5 md:pt-6 border-t border-[#191A1A]/15 will-change-transform"
+            >
               <p className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium mb-2">
                 {ABOUT_CONTENT.ambitionTitle}
               </p>
               <p className="font-serif text-xl md:text-2xl text-[#191A1A]/90 leading-snug">
                 {ABOUT_CONTENT.ambitionBody}
               </p>
-            </ScrollScrubScale>
+            </div>
           </div>
         </div>
 
-        {/* Founders — Compact Tap-to-Expand on Mobile, Full Editorial Columns on Desktop */}
+        {/* Founders */}
         <div className="pt-12 md:pt-16 border-t border-[#191A1A]/15">
           <div className="mb-8 md:mb-12">
-            <Reveal>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#6C6C68] font-medium block mb-2">
-                Leadership
-              </span>
-            </Reveal>
-            <MaskedTextReveal>
+            <span className="text-xs uppercase tracking-[0.22em] text-[#6C6C68] font-medium block mb-2">
+              Leadership
+            </span>
+            <MaskedLineReveal>
               <h3 className="font-serif text-3xl md:text-5xl text-[#191A1A]">
                 Experience behind the advice.
               </h3>
-            </MaskedTextReveal>
+            </MaskedLineReveal>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
             {ABOUT_CONTENT.founders.map((founder, idx) => {
               const isOpen = openFounder === idx;
               return (
-                <motion.div
+                <div
                   key={founder.name}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, amount: 0.15 }}
-                  transition={{ type: 'spring', stiffness: 120, damping: 20, delay: idx * 0.1 }}
-                  whileHover={{ y: -4 }}
                   className="pt-6 md:pt-8 border-t border-[#191A1A]/15 space-y-3 transition-colors hover:border-[#C70B3E]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -140,7 +178,7 @@ export function AboutArk() {
                   <h4 className="font-serif text-3xl md:text-4xl text-[#191A1A]">{founder.name}</h4>
                   <p className="text-sm font-medium text-[#191A1A]/85">{founder.focus}</p>
 
-                  {/* Mobile toggle for bio */}
+                  {/* Mobile toggle */}
                   <div className="md:hidden">
                     <button
                       type="button"
@@ -171,7 +209,7 @@ export function AboutArk() {
                   <p className="hidden md:block text-sm md:text-base text-[#6C6C68] leading-relaxed">
                     {founder.summary}
                   </p>
-                </motion.div>
+                </div>
               );
             })}
           </div>

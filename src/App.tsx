@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import Lenis from 'lenis';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/sections/Hero';
@@ -12,15 +11,12 @@ import { WhyArk } from './components/sections/WhyArk';
 import { Industries } from './components/sections/Industries';
 import { SelectedWork } from './components/sections/SelectedWork';
 import { ContactCTA } from './components/sections/ContactCTA';
-import {
-  ScrollProgressLine,
-  ScrollMarqueeRibbon,
-  EditorialIntro,
-  EditorialCursor,
-} from './components/motion/MotionPrimitives';
+import { ScrollProgressIndicator } from './components/motion/MotionPrimitives';
+import { CinematicIntro } from './components/motion/CinematicIntro';
 import { ScopeBuilderDrawer } from './components/ui/ScopeBuilderDrawer';
 import { CaseStudyDrawer } from './components/ui/CaseStudyDrawer';
 import { SERVICE_CATALOGUE, type CaseStudy } from './data/homeContent';
+import { initCoordinatedScroll } from './lib/scrollEngine';
 
 const SCOPE_IDS_KEY = 'ark_scope_services';
 const SCOPE_CONTEXT_KEY = 'ark_scope_context';
@@ -63,6 +59,11 @@ export function App() {
     }
   }, [scopeContext]);
 
+  // Single coordinated Lenis + GSAP ScrollTrigger loop
+  useEffect(() => {
+    return initCoordinatedScroll();
+  }, []);
+
   const selectedServiceNames = useMemo(
     () => SERVICE_CATALOGUE.filter((s) => selectedIds.includes(s.id)).map((s) => s.name),
     [selectedIds]
@@ -73,32 +74,6 @@ export function App() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    // Let mobile/touch devices use native 120Hz/60Hz momentum scrolling; use crisp Lenis lerp on desktop wheel
-    if (prefersReduced || isTouch) return;
-
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      anchors: true,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, []);
 
   const handleContinueToContact = () => {
     setScopeOpen(false);
@@ -118,13 +93,11 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
-        <EditorialCursor />
-        <EditorialIntro />
-        <ScrollProgressLine />
+        <CinematicIntro />
+        <ScrollProgressIndicator />
         <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />
         <main className="flex-1">
           <Hero />
-          <ScrollMarqueeRibbon />
           <CommunicationChallenges />
           <AboutArk />
           <Approach />
@@ -134,7 +107,6 @@ export function App() {
           />
           <WhyArk />
           <Industries />
-          <ScrollMarqueeRibbon direction="right" />
           <SelectedWork onSelectCase={(cs) => setActiveCase(cs)} />
           <ContactCTA
             selectedServiceNames={selectedServiceNames}
