@@ -89,7 +89,11 @@ export function AboutArk() {
   );
 
   return (
-    <section id="about" ref={sectionRef} className="py-12 md:py-22 bg-[#FCFBF8]">
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative z-20 -mt-5 lg:mt-0 rounded-t-[24px] lg:rounded-none shadow-[0_-12px_32px_rgba(25,26,26,0.06)] lg:shadow-none py-12 md:py-22 bg-[#FCFBF8]"
+    >
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] space-y-10 md:space-y-18">
         {/* Magazine-Style Asymmetric Spread with Foreground/Background Depth */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">

@@ -12,6 +12,7 @@ export function Hero() {
   const mediaWrapRef = useRef<HTMLDivElement>(null);
   const mediaImgRef = useRef<HTMLImageElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const mobileTopWashRef = useRef<HTMLDivElement>(null);
   const stageCaptionRef = useRef<HTMLDivElement>(null);
   const mobileOverlayRef = useRef<HTMLDivElement>(null);
   const mobileStageCaptionRef = useRef<HTMLDivElement>(null);
@@ -83,7 +84,7 @@ export function Hero() {
           .to(mediaWrapRef.current, { y: -185, duration: 0.25, ease: 'none' }, 0.75);
       });
 
-      // Mobile (height >= 520px, covers real phones with browser address bar): Dedicated 4-Stage Portrait Hero
+      // Mobile (height >= 520px, covers real phones with browser address bar): Dedicated 4-Stage Full-Bleed Portrait Hero
       mm.add('(max-width: 1023px) and (min-height: 520px)', () => {
         const mtl = gsap.timeline({
           scrollTrigger: {
@@ -95,52 +96,44 @@ export function Hero() {
           },
         });
 
-        // Stage 1 (0 -> 0.15): Opening portrait composition
+        // Stage 1 (0 -> 0.15): Full-bleed editorial magazine cover
         mtl.to({}, { duration: 0.15 })
-          // Stage 2 (0.15 -> 0.42): Headline exits via vertical mask; portrait frame expands cleanly
+          // Stage 2 (0.15 -> 0.45): Headline, top ivory wash, and bottom intro/CTA exit smoothly
           .to(
             [heroTextGroupRef.current, pillarStripRef.current],
             {
-              y: -28,
+              y: -32,
               opacity: 0,
               clipPath: 'inset(0% 0% 100% 0%)',
-              duration: 0.22,
+              duration: 0.24,
               ease: 'power2.inOut',
             },
             0.15
           )
           .to(
-            mobileOverlayRef.current,
-            { opacity: 0, y: 12, duration: 0.18, ease: 'power1.out' },
-            0.18
+            mobileTopWashRef.current,
+            { opacity: 0, duration: 0.24, ease: 'power1.out' },
+            0.15
           )
           .to(
-            mediaWrapRef.current,
-            {
-              y: -124,
-              x: -20,
-              width: 'calc(100% + 40px)',
-              height: '80dvh',
-              borderRadius: '0px',
-              duration: 0.34,
-              ease: 'power2.inOut',
-            },
-            0.18
+            mobileOverlayRef.current,
+            { opacity: 0, y: 16, duration: 0.2, ease: 'power1.out' },
+            0.16
           )
           .to(
             mediaImgRef.current,
-            { scale: 1.09, y: '3%', duration: 0.56, ease: 'none' },
-            0.16
+            { scale: 1.09, y: '2.5%', duration: 0.65, ease: 'none' },
+            0.15
           )
-          // Stage 3 (0.42 -> 0.78): Secondary ARK statement reveals over expanded portrait
+          // Stage 3 (0.45 -> 0.80): Secondary ARK statement reveals over full-bleed portrait
           .fromTo(
             mobileStageCaptionRef.current,
-            { y: 20, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
-            { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.25, ease: 'power2.out' },
+            { y: 22, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+            { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.26, ease: 'power2.out' },
             0.45
           )
-          // Stage 4 (0.78 -> 1.00): Seamless settle into Communication Challenges
-          .to(mediaWrapRef.current, { y: -136, duration: 0.22, ease: 'none' }, 0.78);
+          // Stage 4 (0.80 -> 1.00): Subtle depth settle before Challenges sheet slides over
+          .to(mediaWrapRef.current, { scale: 0.985, duration: 0.2, ease: 'none' }, 0.8);
       });
 
       // Ultra-short landscape mobile screens (< 520px): light parallax without pinning
@@ -173,10 +166,10 @@ export function Hero() {
       ref={trackRef}
       className="relative [@media(max-width:1023px)_and_(min-height:520px)]:h-[210dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
     >
-      <div className="[@media(max-width:1023px)_and_(min-height:520px)]:sticky [@media(max-width:1023px)_and_(min-height:520px)]:top-0 [@media(max-width:1023px)_and_(min-height:520px)]:h-[100dvh] [@media(max-width:1023px)_and_(min-height:520px)]:overflow-hidden [@media(min-width:1024px)_and_(min-height:680px)]:sticky [@media(min-width:1024px)_and_(min-height:680px)]:top-0 [@media(min-width:1024px)_and_(min-height:680px)]:h-[100dvh] [@media(min-width:1024px)_and_(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
-        <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full">
+      <div className="[@media(max-width:1023px)_and_(min-height:520px)]:sticky [@media(max-width:1023px)_and_(min-height:520px)]:top-0 [@media(max-width:1023px)_and_(min-height:520px)]:h-[100dvh] [@media(max-width:1023px)_and_(min-height:520px)]:overflow-hidden [@media(min-width:1024px)_and_(min-height:680px)]:sticky [@media(min-width:1024px)_and_(min-height:680px)]:top-0 [@media(min-width:1024px)_and_(min-height:680px)]:h-[100dvh] [@media(min-width:1024px)_and_(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.5rem)] pb-8 sm:pb-6 flex flex-col justify-between">
+        <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full h-full sm:h-auto relative z-20 sm:z-auto">
           {/* Unified Text Layer (Eyebrow + Headline + Supporting Copy) — exits completely in Stage B */}
-          <div ref={heroTextGroupRef} className="will-change-transform">
+          <div ref={heroTextGroupRef} className="will-change-transform relative z-10 sm:z-auto">
             {/* Compact Eyebrow */}
             <motion.div
               initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
@@ -263,13 +256,13 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Unified Editorial Photography Canvas (Mobile integrates intro + CTA onto lower travertine scrim) */}
+          {/* Unified Editorial Photography Canvas: Full-bleed poster on <640px, framed editorial banner on >=640px */}
           <motion.div
             ref={mediaWrapRef}
             initial={reduced ? { opacity: 1 } : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' }}
             animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
-            transition={{ duration: 0.95, delay: 0.32, ease: EASE_EDITORIAL }}
-            className="relative w-full aspect-[3/4] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(240px,43dvh,400px)] rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
+            transition={{ duration: 0.95, delay: 0.25, ease: EASE_EDITORIAL }}
+            className="absolute sm:relative inset-0 sm:inset-auto z-0 sm:z-auto w-full h-full sm:h-auto sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(240px,43dvh,400px)] sm:rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
           >
             <picture>
               <source media="(max-width: 639px)" srcSet="/images/hero-mobile.webp" />
@@ -280,19 +273,25 @@ export function Hero() {
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                className="w-full h-[112%] -top-[6%] relative object-cover object-[50%_20%] sm:object-[50%_38%] will-change-transform"
+                className="w-full h-[112%] -top-[6%] relative object-cover object-[50%_28%] sm:object-[50%_38%] will-change-transform"
               />
             </picture>
 
+            {/* Mobile Top Warm Ivory Wash so headline has razor-sharp contrast over the upper studio */}
+            <div
+              ref={mobileTopWashRef}
+              className="sm:hidden absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#FCFBF8] via-[#FCFBF8]/88 to-transparent pointer-events-none"
+            />
+
             <div
               ref={overlayRef}
-              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/55 sm:via-[#191A1A]/35 to-transparent opacity-85 sm:opacity-40 pointer-events-none"
+              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/55 sm:via-[#191A1A]/35 to-transparent opacity-90 sm:opacity-40 pointer-events-none"
             />
 
             {/* Mobile Unified Overlay: Concise Intro + Accessible Toggle + Primary/Secondary CTAs */}
             <div
               ref={mobileOverlayRef}
-              className="sm:hidden absolute inset-x-4 bottom-4 z-20 space-y-3 text-[#FCFBF8]"
+              className="sm:hidden absolute inset-x-5 bottom-10 z-20 space-y-3 text-[#FCFBF8]"
             >
               <div>
                 <p
@@ -374,10 +373,10 @@ export function Hero() {
             </div>
           </motion.div>
 
-          {/* Compact Pillar Strip */}
+          {/* Compact Pillar Strip (Tablet & Desktop; Mobile integrates into full-bleed poster) */}
           <div
             ref={pillarStripRef}
-            className="mt-4 pt-3 border-t border-[#191A1A]/10 flex flex-wrap items-center justify-between gap-2 will-change-transform"
+            className="hidden sm:flex mt-4 pt-3 border-t border-[#191A1A]/10 flex-wrap items-center justify-between gap-2 will-change-transform"
           >
             <span className="text-[10px] uppercase tracking-[0.2em] text-[#6C6C68]">
               Value at work

@@ -69,7 +69,7 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
     <section
       id="work"
       ref={sectionRef}
-      className="py-12 md:py-20 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
+      className="relative z-20 -mt-5 lg:mt-0 rounded-t-[24px] lg:rounded-none shadow-[0_-16px_40px_rgba(25,26,26,0.18)] lg:shadow-none py-12 md:py-20 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
     >
       {/* Desktop Pinned Editorial Stage */}
       <div

@@ -27,7 +27,10 @@ export function Services({
   const activeService = SERVICES_CONTENT.services[activeIndex];
 
   return (
-    <section id="services" className="py-12 md:py-22 bg-[#FCFBF8]">
+    <section
+      id="services"
+      className="relative z-20 -mt-5 lg:mt-0 rounded-t-[24px] lg:rounded-none shadow-[0_-12px_32px_rgba(25,26,26,0.12)] lg:shadow-none py-12 md:py-22 bg-[#FCFBF8]"
+    >
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] space-y-10 md:space-y-14">
         {/* Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -143,13 +146,20 @@ export function Services({
         <div className="lg:hidden space-y-5">
           {/* Coordinated Active Service Visual & Detail Stage */}
           <div className="rounded-2xl overflow-hidden bg-[#E9E7E1]/55 border border-[#191A1A]/10">
-            <DoubleBufferedImage
-              src={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].image}
-              alt={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].title}
-              direction={direction}
-              preloadSrcs={SERVICE_IMAGES}
-              className="aspect-[16/10]"
-            />
+            <div className="relative aspect-[16/10]">
+              <DoubleBufferedImage
+                src={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].image}
+                alt={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].title}
+                direction={direction}
+                preloadSrcs={SERVICE_IMAGES}
+                className="w-full h-full"
+              />
+              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#191A1A]/70 via-transparent to-transparent pointer-events-none" />
+              <span className="absolute bottom-3 left-4 right-4 z-20 text-[10px] uppercase tracking-[0.2em] text-[#FCFBF8]/95 font-medium pointer-events-none">
+                {SERVICES_CONTENT.services[mobileOpenIndex ?? 0].number} ·{' '}
+                {SERVICES_CONTENT.services[mobileOpenIndex ?? 0].title}
+              </span>
+            </div>
             <AnimatePresence mode="wait">
               <motion.div
                 key={SERVICES_CONTENT.services[mobileOpenIndex ?? 0].number}

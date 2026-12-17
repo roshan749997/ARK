@@ -45,7 +45,7 @@ export function CommunicationChallenges() {
     <section
       id="challenges"
       ref={sectionRef}
-      className="py-12 md:py-22 bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
+      className="relative z-20 -mt-5 lg:mt-0 rounded-t-[24px] lg:rounded-none shadow-[0_-12px_32px_rgba(25,26,26,0.1)] lg:shadow-none py-12 md:py-22 bg-[#EFECE7] lg:bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
     >
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
