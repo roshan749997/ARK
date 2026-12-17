@@ -41,7 +41,7 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
           {
             scrollTrigger: {
               trigger: pinWrapRef.current,
-              start: 'top 76px',
+              start: 'top 84px',
               end: () => `+=${Math.round(window.innerHeight * 2.1)}`,
               pin: true,
               scrub: 0.45,
@@ -68,12 +68,12 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
     <section
       id="work"
       ref={sectionRef}
-      className="py-16 md:py-24 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
+      className="py-12 md:py-20 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
     >
       {/* Desktop Pinned Editorial Stage */}
       <div
         ref={pinWrapRef}
-        className="max-w-[1440px] mx-auto px-[var(--content-gutter)] lg:h-[calc(100dvh-84px)] lg:min-h-[560px] flex flex-col justify-between gap-6"
+        className="max-w-[1440px] mx-auto px-[var(--content-gutter)] lg:h-[calc(100dvh-96px)] lg:min-h-[540px] flex flex-col justify-between gap-6"
       >
         {/* Top Editorial Header + Project Progress Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
@@ -156,18 +156,16 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
                     ? { opacity: 1 }
                     : {
                         opacity: 0,
-                        y: direction > 0 ? 22 : -22,
-                        clipPath:
-                          direction > 0 ? 'inset(18% 0% 0% 0%)' : 'inset(0% 0% 18% 0%)',
+                        y: direction > 0 ? 16 : -16,
                       }
                 }
-                animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={
                   reduced
                     ? { opacity: 0 }
-                    : { opacity: 0, y: direction > 0 ? -16 : 16 }
+                    : { opacity: 0, y: direction > 0 ? -12 : 12 }
                 }
-                transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
                 className="space-y-4"
               >
                 <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium block">

@@ -2,7 +2,10 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
 import { SERVICES_CONTENT } from '../../data/homeContent';
+
+const SERVICE_IMAGES = SERVICES_CONTENT.services.map((s) => s.image);
 
 export function Services({
   onOpenScope,
@@ -96,42 +99,29 @@ export function Services({
 
           {/* Right Coordinated Visual & Content Unit */}
           <div className="col-span-6 sticky top-28">
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={activeService.number}
-                custom={direction}
-                initial={{
-                  opacity: 0,
-                  y: direction * 18,
-                  clipPath:
-                    direction > 0 ? 'inset(8% 0% 0% 0%)' : 'inset(0% 0% 8% 0%)',
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  clipPath: 'inset(0% 0% 0% 0%)',
-                }}
-                exit={{ opacity: 0, y: direction * -12 }}
-                transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-                className="rounded-2xl overflow-hidden bg-[#E9E7E1]/45 border border-[#191A1A]/10"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-[#E9E7E1]">
-                  <motion.img
-                    initial={{ scale: 1.06 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-                    src={activeService.image}
-                    alt={activeService.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="p-8 space-y-4">
+            <div className="rounded-2xl overflow-hidden bg-[#E9E7E1]/45 border border-[#191A1A]/10">
+              <DoubleBufferedImage
+                src={activeService.image}
+                alt={activeService.title}
+                direction={direction}
+                preloadSrcs={SERVICE_IMAGES}
+                className="aspect-[16/10]"
+              />
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={activeService.number}
+                  initial={{ opacity: 0, y: direction * 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: direction * -10 }}
+                  transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                  className="p-7 xl:p-8 space-y-3.5"
+                >
                   <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium">
                     {activeService.number} · Service capability
                   </span>
                   <h3 className="font-serif text-3xl text-[#191A1A]">{activeService.title}</h3>
                   <p className="text-base text-[#6C6C68] leading-relaxed">{activeService.details}</p>
-                  <div className="pt-2">
+                  <div className="pt-1.5">
                     <button
                       type="button"
                       onClick={() => onOpenScope?.()}
@@ -143,9 +133,9 @@ export function Services({
                       <ArrowUpRight className="w-4 h-4" />
                     </button>
                   </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 

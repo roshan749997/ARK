@@ -16,6 +16,7 @@ interface DoubleBufferedImageProps {
  * Zero-flash double-buffered image transition.
  * Keeps the outgoing frame fully visible underneath while preloading & decoding the incoming frame,
  * then reveals the incoming layer via a direction-aware clip-path mask.
+ * Safely handles rapid back-and-forth transitions (e.g. A -> B -> A) without getting out of sync.
  */
 export function DoubleBufferedImage({
   src,
@@ -53,11 +54,15 @@ export function DoubleBufferedImage({
   }, [preloadSrcs]);
 
   useEffect(() => {
-    if (src === baseSrcRef.current) return;
-
     const currentToken = ++tokenRef.current;
-    let cancelled = false;
 
+    // If user rapidly scrolled back to the already-visible base image, cancel any incoming overlay
+    if (src === baseSrcRef.current) {
+      setIncomingFrame(null);
+      return;
+    }
+
+    let cancelled = false;
     const loader = new Image();
     loader.decoding = 'async';
     loader.src = src;
@@ -127,12 +132,15 @@ export function DoubleBufferedImage({
           src={incomingFrame.src}
           alt={incomingFrame.alt}
           decoding="async"
-          initial={{ clipPath: initialClip, scale: 1.04 }}
+          initial={{ clipPath: initialClip, scale: 1.03 }}
           animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-          transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+          transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
           onAnimationComplete={() => {
-            baseSrcRef.current = incomingFrame.src;
-            setBaseFrame({ src: incomingFrame.src, alt: incomingFrame.alt });
+            // Only promote if this incoming frame is still the latest requested src
+            if (incomingFrame.src === src) {
+              baseSrcRef.current = incomingFrame.src;
+              setBaseFrame({ src: incomingFrame.src, alt: incomingFrame.alt });
+            }
             setIncomingFrame((curr) => (curr && curr.key === incomingFrame.key ? null : curr));
           }}
           className={`absolute inset-0 z-10 w-full h-full will-change-transform ${imgClassName}`}

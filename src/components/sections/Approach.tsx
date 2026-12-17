@@ -66,11 +66,11 @@ export function Approach() {
   const currentStep = APPROACH_CONTENT.steps[activeStage] ?? APPROACH_CONTENT.steps[0];
 
   return (
-    <section id="approach" ref={sectionRef} className="py-16 md:py-24 bg-[#191A1A] text-[#FCFBF8]">
+    <section id="approach" ref={sectionRef} className="py-12 md:py-22 bg-[#191A1A] text-[#FCFBF8]">
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Desktop Sticky Visual Storytelling Canvas */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
               {APPROACH_CONTENT.eyebrow}
             </span>

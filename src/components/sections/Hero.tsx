@@ -134,8 +134,8 @@ export function Hero() {
             </motion.div>
 
             {/* Height-aware Editorial Headline + Supporting Copy */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-end mb-5 lg:mb-6">
-              <h1 className="lg:col-span-8 font-serif text-[2.5rem] sm:text-[3.6rem] md:text-[4.25rem] lg:text-[clamp(3.15rem,4.5vw,4.5rem)] leading-[0.98] tracking-[-0.025em] text-[#191A1A]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-end mb-4 lg:mb-6">
+              <h1 className="lg:col-span-8 font-serif text-[2.45rem] sm:text-[3.6rem] md:text-[4.25rem] lg:text-[clamp(3.15rem,4.5vw,4.5rem)] leading-[0.98] tracking-[-0.025em] text-[#191A1A]">
                 {headlineLines.map((words, lineIdx) => (
                   <span key={lineIdx} className="block overflow-hidden pb-0.5">
                     {words.map((word, wordIdx) => {
@@ -167,31 +167,18 @@ export function Hero() {
                 ))}
               </h1>
 
+              {/* Desktop & Tablet Supporting Copy + CTAs (integrated into mobile canvas below on < 640px) */}
               <motion.div
                 ref={secondaryCopyRef}
                 initial={reduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.3, ease: EASE_EDITORIAL }}
-                className="lg:col-span-4 space-y-3.5 lg:pb-1"
+                className="hidden sm:block lg:col-span-4 space-y-3.5 lg:pb-1"
               >
-                <div>
-                  <p
-                    className={`text-sm md:text-[15px] leading-relaxed text-[#6C6C68] ${
-                      expandedMobileText ? '' : 'line-clamp-2 sm:line-clamp-none'
-                    }`}
-                  >
-                    {HERO_CONTENT.description}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setExpandedMobileText(!expandedMobileText)}
-                    className="sm:hidden mt-1 text-xs font-medium text-[#C70B3E]"
-                  >
-                    {expandedMobileText ? 'Show less' : 'Read more +'}
-                  </button>
-                </div>
+                <p className="text-sm md:text-[15px] leading-relaxed text-[#6C6C68]">
+                  {HERO_CONTENT.description}
+                </p>
 
-                {/* Mobile unified primary CTA + link; Desktop dual CTAs */}
                 <div className="flex items-center gap-4 pt-1">
                   <MagneticWrap>
                     <a
@@ -214,13 +201,13 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Dedicated Desktop & Mobile Art-Directed Photography */}
+          {/* Unified Editorial Photography Canvas (Mobile integrates intro + CTA onto lower travertine scrim) */}
           <motion.div
             ref={mediaWrapRef}
             initial={reduced ? { opacity: 1 } : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' }}
             animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
             transition={{ duration: 0.95, delay: 0.32, ease: EASE_EDITORIAL }}
-            className="relative w-full aspect-[4/5] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(240px,43dvh,400px)] rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
+            className="relative w-full aspect-[3/4] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(240px,43dvh,400px)] rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
           >
             <picture>
               <source media="(max-width: 639px)" srcSet="/images/hero-mobile.webp" />
@@ -231,14 +218,50 @@ export function Hero() {
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                className="w-full h-[112%] -top-[6%] relative object-cover object-[50%_18%] sm:object-[50%_20%] will-change-transform"
+                className="w-full h-[112%] -top-[6%] relative object-cover object-[50%_20%] sm:object-[50%_38%] will-change-transform"
               />
             </picture>
 
             <div
               ref={overlayRef}
-              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/45 to-transparent opacity-40 pointer-events-none"
+              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/55 sm:via-[#191A1A]/35 to-transparent opacity-85 sm:opacity-40 pointer-events-none"
             />
+
+            {/* Mobile Unified Overlay: Concise Intro + Accessible Toggle + Primary/Secondary CTAs */}
+            <div className="sm:hidden absolute inset-x-4 bottom-4 z-20 space-y-3 text-[#FCFBF8]">
+              <div>
+                <p
+                  className={`text-[13px] leading-relaxed text-[#FCFBF8]/90 ${
+                    expandedMobileText ? '' : 'line-clamp-2'
+                  }`}
+                >
+                  {HERO_CONTENT.description}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setExpandedMobileText(!expandedMobileText)}
+                  className="mt-1 text-[11px] font-medium text-[#FCFBF8] underline underline-offset-4 decoration-[#C70B3E]"
+                >
+                  {expandedMobileText ? 'Show less' : 'Read more +'}
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-3 pt-0.5">
+                <a
+                  href="#services"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FCFBF8] text-[#191A1A] text-xs font-medium hover:bg-[#C70B3E] hover:text-[#FCFBF8] transition-colors"
+                >
+                  <span>{HERO_CONTENT.primaryCta}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="#why-ark"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#FCFBF8]/90"
+                >
+                  <span>{HERO_CONTENT.secondaryCta}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
 
             {/* Stage C Expanded Editorial Caption (desktop scroll-revealed) */}
             <div
@@ -258,8 +281,8 @@ export function Hero() {
               </span>
             </div>
 
-            {/* Bottom Scroll Cue */}
-            <div className="absolute bottom-3.5 left-4 right-4 md:bottom-4 md:left-7 md:right-7 flex items-center justify-between text-[#FCFBF8]/90 text-[10px] sm:text-xs tracking-[0.18em] uppercase">
+            {/* Bottom Scroll Cue (Desktop & Tablet) */}
+            <div className="hidden sm:flex absolute bottom-3.5 left-4 right-4 md:bottom-4 md:left-7 md:right-7 items-center justify-between text-[#FCFBF8]/90 text-[10px] sm:text-xs tracking-[0.18em] uppercase">
               <span ref={bottomTaglineRef} className="hidden sm:inline">
                 {HERO_CONTENT.tagline}
               </span>

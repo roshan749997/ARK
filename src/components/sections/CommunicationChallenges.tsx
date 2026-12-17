@@ -44,12 +44,12 @@ export function CommunicationChallenges() {
     <section
       id="challenges"
       ref={sectionRef}
-      className="py-16 md:py-24 bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
+      className="py-12 md:py-22 bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
     >
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           {/* Desktop Sticky Visual Composition */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
               {CHALLENGES_CONTENT.eyebrow}
             </span>
