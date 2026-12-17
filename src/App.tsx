@@ -11,7 +11,6 @@ import { WhyArk } from './components/sections/WhyArk';
 import { Industries } from './components/sections/Industries';
 import { SelectedWork } from './components/sections/SelectedWork';
 import { ContactCTA } from './components/sections/ContactCTA';
-import { ScrollProgressIndicator } from './components/motion/MotionPrimitives';
 import { CinematicIntro } from './components/motion/CinematicIntro';
 import { ScopeBuilderDrawer } from './components/ui/ScopeBuilderDrawer';
 import { CaseStudyDrawer } from './components/ui/CaseStudyDrawer';
@@ -94,7 +93,6 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
         <CinematicIntro />
-        <ScrollProgressIndicator />
         <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />
         <main className="flex-1">
           <Hero />

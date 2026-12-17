@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { MaskedLineReveal } from '../motion/MotionPrimitives';
@@ -8,31 +8,55 @@ import { gsap, useGSAP } from '../../lib/scrollEngine';
 export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinWrapRef = useRef<HTMLDivElement>(null);
+  const viewportBoxRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressLineRef = useRef<HTMLDivElement>(null);
+  const [activeProject, setActiveProject] = useState(0);
   const reduced = useReducedMotion();
 
   useGSAP(
     () => {
-      if (reduced || !sectionRef.current || !trackRef.current || !pinWrapRef.current) return;
+      if (reduced || !sectionRef.current || !trackRef.current || !pinWrapRef.current || !viewportBoxRef.current) return;
       const mm = gsap.matchMedia();
 
-      // Desktop: Scroll-controlled horizontal portfolio showcase
-      mm.add('(min-width: 1024px)', () => {
+      // Desktop: Pinned horizontal showcase — each slide matches viewportBoxRef width so zero text is ever clipped
+      mm.add('(min-width: 1024px) and (min-height: 680px)', () => {
         const track = trackRef.current!;
-        const wrap = pinWrapRef.current!;
-        const getDistance = () => Math.max(0, track.scrollWidth - wrap.clientWidth + 48);
+        const box = viewportBoxRef.current!;
+        const totalCards = WORK_CONTENT.cases.length;
+
+        const syncCardWidths = () => {
+          const w = box.clientWidth;
+          track.querySelectorAll<HTMLElement>('[data-work-slide]').forEach((el) => {
+            el.style.width = `${w}px`;
+          });
+        };
+        syncCardWidths();
+
+        const getDistance = () => {
+          syncCardWidths();
+          return Math.max(0, track.scrollWidth - box.clientWidth);
+        };
 
         gsap.to(track, {
           x: () => -getDistance(),
           ease: 'none',
           scrollTrigger: {
             trigger: pinWrapRef.current,
-            start: 'top 10%',
+            start: 'top 76px',
             end: () => `+=${getDistance()}`,
             pin: true,
-            scrub: 0.75,
+            scrub: 0.7,
             invalidateOnRefresh: true,
             anticipatePin: 1,
+            onRefresh: syncCardWidths,
+            onUpdate: (self) => {
+              const idx = Math.min(totalCards - 1, Math.round(self.progress * (totalCards - 1)));
+              setActiveProject(idx);
+              if (progressLineRef.current) {
+                progressLineRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress)})`;
+              }
+            },
           },
         });
       });
@@ -44,92 +68,111 @@ export function SelectedWork({ onSelectCase }: { onSelectCase?: (cs: CaseStudy) 
     <section
       id="work"
       ref={sectionRef}
-      className="py-20 md:py-28 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
+      className="py-16 md:py-24 bg-[#191A1A] text-[#FCFBF8] overflow-x-clip"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 mb-10 md:mb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-          <div className="lg:col-span-7">
-            <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-3">
+      {/* Pinned Viewport Container on Desktop */}
+      <div
+        ref={pinWrapRef}
+        className="max-w-[1440px] mx-auto px-[var(--content-gutter)] lg:min-h-[calc(100dvh-84px)] flex flex-col justify-between gap-6"
+      >
+        {/* Top Editorial Header + Project Progress Rail */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div className="lg:col-span-6">
+            <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block mb-2">
               {WORK_CONTENT.eyebrow}
             </span>
             <MaskedLineReveal>
-              <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.04] text-[#FCFBF8]">
+              <h2 className="font-serif text-4xl sm:text-5xl leading-[1.04] text-[#FCFBF8]">
                 {WORK_CONTENT.headline}
               </h2>
             </MaskedLineReveal>
           </div>
-          <div className="lg:col-span-5">
-            <p className="text-sm sm:text-base md:text-lg text-[#FCFBF8]/75 leading-relaxed">
+          <div className="lg:col-span-6 flex flex-col lg:items-end gap-3">
+            <p className="text-sm md:text-base text-[#FCFBF8]/70 leading-relaxed max-w-md lg:text-right">
               {WORK_CONTENT.description}
             </p>
+            <div className="hidden lg:flex items-center gap-4 w-full max-w-xs">
+              <span className="text-xs font-mono text-[#FCFBF8]/90 shrink-0">
+                0{activeProject + 1} / 0{WORK_CONTENT.cases.length}
+              </span>
+              <div className="flex-1 h-[2px] bg-[#FCFBF8]/15 overflow-hidden">
+                <div
+                  ref={progressLineRef}
+                  style={{ transform: 'scaleX(0.05)' }}
+                  className="w-full h-full bg-[#C70B3E] origin-left"
+                />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Desktop Pinned Horizontal Track / Mobile Native Snap Swipe */}
-      <div ref={pinWrapRef} className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
         {/* Mobile swipe hint */}
-        <div className="flex lg:hidden items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#FCFBF8]/50 mb-4">
+        <div className="flex lg:hidden items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#FCFBF8]/50">
           <span>Selected engagements</span>
           <span>Swipe →</span>
         </div>
 
+        {/* Horizontal Track: One Dominant Unclipped Project per Viewport Step */}
         <div
-          ref={trackRef}
-          className="flex gap-6 lg:gap-12 overflow-x-auto lg:overflow-visible snap-x snap-mandatory -mx-5 px-5 lg:mx-0 lg:px-0 pb-4 lg:pb-0 will-change-transform"
+          ref={viewportBoxRef}
+          className="overflow-x-auto lg:overflow-hidden -mx-5 px-5 lg:mx-0 lg:px-0"
         >
-          {WORK_CONTENT.cases.map((item) => (
-            <article
-              key={item.number}
-              className="group w-[84vw] sm:w-[70vw] lg:w-[46vw] lg:max-w-[660px] shrink-0 snap-center"
-            >
-              <button
-                type="button"
-                onClick={() => onSelectCase?.(item)}
-                className="w-full text-left space-y-5 focus:outline-none"
+          <div
+            ref={trackRef}
+            className="flex gap-6 lg:gap-0 snap-x snap-mandatory lg:snap-none pb-2 lg:pb-0 w-max will-change-transform"
+          >
+            {WORK_CONTENT.cases.map((item) => (
+              <article
+                key={item.number}
+                data-work-slide
+                className="group w-[86vw] sm:w-[74vw] lg:w-full lg:pr-4 shrink-0 snap-center"
               >
-                <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
-                  <img
-                    src={item.image}
-                    alt={item.client}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/50 via-transparent to-transparent" />
-                  <span className="absolute top-4 left-4 font-serif text-3xl text-[#FCFBF8]/90">
-                    {item.number}
-                  </span>
-                  <div className="hidden md:flex absolute bottom-4 right-4 items-center gap-1.5 px-4 py-2 rounded-full bg-[#C70B3E] text-[#FCFBF8] text-xs font-medium opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                    <span>View Case Study</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                <button
+                  type="button"
+                  onClick={() => onSelectCase?.(item)}
+                  className="w-full text-left grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center focus:outline-none"
+                >
+                  <div className="lg:col-span-7 relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
+                    <img
+                      src={item.image}
+                      alt={item.client}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/50 via-transparent to-transparent" />
+                    <span className="absolute top-4 left-4 font-serif text-3xl text-[#FCFBF8]/90">
+                      {item.number}
+                    </span>
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium">
+                  <div className="lg:col-span-5 space-y-3">
+                    <span className="text-xs uppercase tracking-[0.2em] text-[#C70B3E] font-medium block">
                       {item.category}
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#FCFBF8]/50 group-hover:text-[#FCFBF8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <h3 className="font-serif text-3xl md:text-4xl text-[#FCFBF8] leading-tight">
+                      {item.client}
+                    </h3>
+                    <p className="text-sm md:text-base text-[#FCFBF8]/75 leading-relaxed">
+                      {item.description}
+                    </p>
+                    <span className="inline-flex items-center gap-2 pt-2 text-xs uppercase tracking-[0.18em] text-[#FCFBF8] group-hover:text-[#C70B3E] transition-colors">
+                      <span>View Case Study</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
                   </div>
-                  <h3 className="font-serif text-3xl md:text-4xl text-[#FCFBF8]">
-                    {item.client}
-                  </h3>
-                  <p className="text-sm md:text-base text-[#FCFBF8]/70 leading-relaxed max-w-xl">
-                    {item.description}
-                  </p>
-                </div>
-              </button>
-            </article>
-          ))}
+                </button>
+              </article>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 pt-8 border-t border-[#FCFBF8]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-[#FCFBF8]/60 italic">{WORK_CONTENT.note}</p>
+        {/* Bottom Discretion Note */}
+        <div className="pt-5 border-t border-[#FCFBF8]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-[#FCFBF8]/60 italic">{WORK_CONTENT.note}</p>
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#FCFBF8] hover:text-[#C70B3E] transition-colors shrink-0"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#FCFBF8] hover:text-[#C70B3E] transition-colors shrink-0"
           >
             <span>Discuss a mandate</span>
             <ArrowUpRight className="w-4 h-4" />
