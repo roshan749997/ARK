@@ -47,7 +47,7 @@ export function Industries() {
               </span>
             </div>
 
-            <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[72px] lg:static z-20 bg-[#FCFBF8]/95 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none py-2 lg:py-0 -mx-5 px-5 lg:mx-0 lg:px-0">
+            <div className="[@media(min-height:520px)]:sticky [@media(min-height:520px)]:top-[72px] lg:static z-20 bg-[#FCFBF8]/95 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none py-2 lg:py-0 -mx-5 px-5 lg:mx-0 lg:px-0">
               <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]">
                 <DoubleBufferedImage
                   src={activeSector.image}

@@ -64,7 +64,7 @@ export function CommunicationChallenges() {
             </p>
 
             {/* Mobile Scroll-Linked Sticky Stage (Chapter Indicator + Progress + DoubleBufferedImage) */}
-            <div className="lg:hidden [@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-[74px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2">
+            <div className="lg:hidden [@media(min-height:520px)]:sticky [@media(min-height:520px)]:top-[74px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2">
               <MobileChapterIndicator
                 number={currentStage.number}
                 tag={currentStage.tag}

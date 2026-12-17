@@ -83,8 +83,8 @@ export function Hero() {
           .to(mediaWrapRef.current, { y: -185, duration: 0.25, ease: 'none' }, 0.75);
       });
 
-      // Mobile (height >= 680px): Dedicated 4-Stage Scroll-Controlled Portrait Hero
-      mm.add('(max-width: 1023px) and (min-height: 680px)', () => {
+      // Mobile (height >= 520px, covers real phones with browser address bar): Dedicated 4-Stage Portrait Hero
+      mm.add('(max-width: 1023px) and (min-height: 520px)', () => {
         const mtl = gsap.timeline({
           scrollTrigger: {
             trigger: trackRef.current,
@@ -143,8 +143,8 @@ export function Hero() {
           .to(mediaWrapRef.current, { y: -136, duration: 0.22, ease: 'none' }, 0.78);
       });
 
-      // Very short mobile screens (< 680px, e.g. 320x568): light parallax without pinning
-      mm.add('(max-width: 1023px) and (max-height: 679px)', () => {
+      // Ultra-short landscape mobile screens (< 520px): light parallax without pinning
+      mm.add('(max-width: 1023px) and (max-height: 519px)', () => {
         gsap.to(mediaImgRef.current, {
           y: '4%',
           scale: 1.03,
@@ -171,9 +171,9 @@ export function Hero() {
     <section
       id="home"
       ref={trackRef}
-      className="relative [@media(min-height:680px)]:h-[210dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
+      className="relative [@media(max-width:1023px)_and_(min-height:520px)]:h-[210dvh] [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
     >
-      <div className="[@media(min-height:680px)]:sticky [@media(min-height:680px)]:top-0 [@media(min-height:680px)]:h-[100dvh] [@media(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
+      <div className="[@media(max-width:1023px)_and_(min-height:520px)]:sticky [@media(max-width:1023px)_and_(min-height:520px)]:top-0 [@media(max-width:1023px)_and_(min-height:520px)]:h-[100dvh] [@media(max-width:1023px)_and_(min-height:520px)]:overflow-hidden [@media(min-width:1024px)_and_(min-height:680px)]:sticky [@media(min-width:1024px)_and_(min-height:680px)]:top-0 [@media(min-width:1024px)_and_(min-height:680px)]:h-[100dvh] [@media(min-width:1024px)_and_(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
         <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full">
           {/* Unified Text Layer (Eyebrow + Headline + Supporting Copy) — exits completely in Stage B */}
           <div ref={heroTextGroupRef} className="will-change-transform">
