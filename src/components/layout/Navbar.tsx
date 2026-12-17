@@ -18,11 +18,11 @@ interface NavbarProps {
 }
 
 const MENU_PREVIEWS = [
-  '/images/hero-editorial.jpg',
-  '/images/about-documentary.jpg',
-  '/images/research-planning.jpg',
-  '/images/ind-education.jpg',
-  '/images/work-institutional.jpg',
+  '/images/hero-editorial.webp',
+  '/images/about-documentary.webp',
+  '/images/research-planning.webp',
+  '/images/ind-education.webp',
+  '/images/work-institutional.webp',
 ];
 
 export function Navbar({ selectedCount = 0, onOpenScope }: NavbarProps) {

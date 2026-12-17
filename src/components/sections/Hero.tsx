@@ -13,6 +13,7 @@ export function Hero() {
   const mediaImgRef = useRef<HTMLImageElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const stageCaptionRef = useRef<HTMLDivElement>(null);
+  const bottomTaglineRef = useRef<HTMLSpanElement>(null);
   const pillarStripRef = useRef<HTMLDivElement>(null);
 
   const [expandedMobileText, setExpandedMobileText] = useState(false);
@@ -23,8 +24,10 @@ export function Hero() {
       if (reduced || !trackRef.current) return;
       const mm = gsap.matchMedia();
 
-      // Desktop: Deterministic 4-Stage Scroll-Controlled Hero (0-20% Stage A, 20-45% Stage B, 45-80% Stage C, 80-100% Stage D)
-      mm.add('(min-width: 1024px)', () => {
+      // Desktop (height >= 680px): Continuous 4-Stage Scroll-Controlled Hero
+      // 0-15%: Opening composition | 15-35%: Vertical mask exit + image expansion
+      // 35-75%: Immersive cinematic image + masked statement | 75-100%: Seamless transition to Challenges
+      mm.add('(min-width: 1024px) and (min-height: 680px)', () => {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: trackRef.current,
@@ -35,40 +38,47 @@ export function Hero() {
           },
         });
 
-        // Stage A (0 -> 0.18): Stable opening composition
-        tl.to({}, { duration: 0.18 })
-          // Stage B (0.18 -> 0.45): Entire text group & pillar strip exit cleanly to opacity 0 (zero ghost text)
+        // 0 -> 0.15: Stable opening composition
+        tl.to({}, { duration: 0.15 })
+          // 0.15 -> 0.35: Controlled vertical mask exit (no ghost text) + synchronized image expansion
           .to(
             [heroTextGroupRef.current, pillarStripRef.current],
-            { y: -48, opacity: 0, duration: 0.24, ease: 'power1.out' },
-            0.18
+            {
+              y: -36,
+              opacity: 0,
+              clipPath: 'inset(0% 0% 100% 0%)',
+              duration: 0.2,
+              ease: 'power2.inOut',
+            },
+            0.15
           )
           .to(
             mediaWrapRef.current,
             {
-              y: -175,
-              height: '74dvh',
+              y: -165,
+              height: '76dvh',
               borderRadius: '0px',
-              duration: 0.35,
-              ease: 'none',
+              duration: 0.32,
+              ease: 'power1.inOut',
             },
-            0.22
+            0.18
           )
           .to(
             mediaImgRef.current,
-            { scale: 1.05, y: '2%', duration: 0.55, ease: 'none' },
-            0.18
+            { scale: 1.06, y: '1.5%', duration: 0.55, ease: 'none' },
+            0.15
           )
-          // Stage C (0.45 -> 0.80): Contrast overlay + secondary editorial statement enter cleanly
-          .to(overlayRef.current, { opacity: 0.65, duration: 0.25, ease: 'none' }, 0.45)
+          // 0.35 -> 0.75: Contrast overlay + masked secondary editorial statement
+          .to(overlayRef.current, { opacity: 0.85, duration: 0.24, ease: 'none' }, 0.36)
+          .to(bottomTaglineRef.current, { opacity: 0, duration: 0.14, ease: 'none' }, 0.36)
           .fromTo(
             stageCaptionRef.current,
-            { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.25, ease: 'none' },
-            0.5
+            { y: 24, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+            { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.26, ease: 'power2.out' },
+            0.42
           )
-          // Stage D (0.80 -> 1.00): Subtle settle before sticky releases into Challenges
-          .to(mediaWrapRef.current, { scale: 0.99, duration: 0.2, ease: 'none' }, 0.8);
+          // 0.75 -> 1.00: Seamless handoff into Communication Challenges
+          .to(mediaWrapRef.current, { y: -185, duration: 0.25, ease: 'none' }, 0.75);
       });
 
       // Mobile: Short, independent vertical sequence (no pinning)
@@ -96,8 +106,12 @@ export function Hero() {
   ];
 
   return (
-    <section id="home" ref={trackRef} className="relative lg:h-[175dvh] bg-[#FCFBF8]">
-      <div className="lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
+    <section
+      id="home"
+      ref={trackRef}
+      className="relative [@media(min-width:1024px)_and_(min-height:680px)]:h-[168dvh] bg-[#FCFBF8]"
+    >
+      <div className="[@media(min-width:1024px)_and_(min-height:680px)]:sticky [@media(min-width:1024px)_and_(min-height:680px)]:top-0 [@media(min-width:1024px)_and_(min-height:680px)]:h-[100dvh] [@media(min-width:1024px)_and_(min-height:680px)]:overflow-hidden pt-[calc(var(--header-height)+0.75rem)] pb-6 lg:pb-6 flex flex-col justify-between">
         <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] w-full">
           {/* Unified Text Layer (Eyebrow + Headline + Supporting Copy) — exits completely in Stage B */}
           <div ref={heroTextGroupRef} className="will-change-transform">
@@ -209,10 +223,10 @@ export function Hero() {
             className="relative w-full aspect-[4/5] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(240px,43dvh,400px)] rounded-2xl overflow-hidden bg-[#E9E7E1] will-change-transform"
           >
             <picture>
-              <source media="(max-width: 639px)" srcSet="/images/hero-mobile.jpg" />
+              <source media="(max-width: 639px)" srcSet="/images/hero-mobile.webp" />
               <img
                 ref={mediaImgRef}
-                src="/images/hero-editorial.jpg"
+                src="/images/hero-editorial.webp"
                 alt="Strategic communication leaders in discussion"
                 loading="eager"
                 decoding="async"
@@ -223,16 +237,16 @@ export function Hero() {
 
             <div
               ref={overlayRef}
-              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/20 to-transparent opacity-30 pointer-events-none"
+              className="absolute inset-0 bg-gradient-to-t from-[#191A1A] via-[#191A1A]/45 to-transparent opacity-40 pointer-events-none"
             />
 
             {/* Stage C Expanded Editorial Caption (desktop scroll-revealed) */}
             <div
               ref={stageCaptionRef}
-              className="hidden lg:flex absolute inset-x-10 bottom-14 items-end justify-between gap-8 opacity-0 pointer-events-none"
+              className="hidden lg:flex absolute inset-x-10 bottom-10 items-end justify-between gap-8 opacity-0 pointer-events-none"
             >
               <div className="max-w-2xl space-y-2">
-                <span className="text-[11px] uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
+                <span className="text-[11px] uppercase tracking-[0.22em] text-[#FCFBF8]/80 font-medium block">
                   Consulting · Communication · Creative services
                 </span>
                 <p className="font-serif text-4xl xl:text-5xl text-[#FCFBF8] leading-tight">
@@ -246,7 +260,9 @@ export function Hero() {
 
             {/* Bottom Scroll Cue */}
             <div className="absolute bottom-3.5 left-4 right-4 md:bottom-4 md:left-7 md:right-7 flex items-center justify-between text-[#FCFBF8]/90 text-[10px] sm:text-xs tracking-[0.18em] uppercase">
-              <span className="hidden sm:inline">{HERO_CONTENT.tagline}</span>
+              <span ref={bottomTaglineRef} className="hidden sm:inline">
+                {HERO_CONTENT.tagline}
+              </span>
               <a
                 href="#challenges"
                 className="inline-flex items-center gap-2 ml-auto px-3.5 py-1.5 rounded-full bg-[#191A1A]/55 border border-[#FCFBF8]/20 hover:bg-[#C70B3E] transition-colors"

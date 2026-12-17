@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { motion, LayoutGroup } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
 import { INDUSTRIES_CONTENT } from '../../data/homeContent';
+
+const SECTOR_IMAGES = INDUSTRIES_CONTENT.sectors.map((s) => s.image);
 
 export function Industries() {
   const [expanded, setExpanded] = useState(false);
@@ -44,35 +47,18 @@ export function Industries() {
               </span>
             </div>
 
-            <div>
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={activeSector.name}
-                  custom={direction}
-                  initial={{
-                    opacity: 0,
-                    clipPath:
-                      direction > 0 ? 'inset(10% 0% 0% 0%)' : 'inset(0% 0% 10% 0%)',
-                  }}
-                  animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
-                  className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]"
-                >
-                  <motion.img
-                    initial={{ scale: 1.06 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
-                    src={activeSector.image}
-                    alt={activeSector.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#191A1A]/65 via-transparent to-transparent" />
-                  <p className="absolute bottom-4 left-5 right-5 text-xs uppercase tracking-[0.18em] text-[#FCFBF8]/95 font-medium">
-                    {activeSector.name}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]">
+              <DoubleBufferedImage
+                src={activeSector.image}
+                alt={activeSector.name}
+                direction={direction}
+                preloadSrcs={SECTOR_IMAGES}
+                className="w-full h-full"
+              />
+              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#191A1A]/65 via-transparent to-transparent pointer-events-none" />
+              <p className="absolute bottom-4 left-5 right-5 z-20 text-xs uppercase tracking-[0.18em] text-[#FCFBF8]/95 font-medium pointer-events-none">
+                {activeSector.name}
+              </p>
             </div>
           </div>
 

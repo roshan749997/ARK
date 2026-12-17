@@ -142,7 +142,7 @@ export const SERVICES_CONTENT = {
       summary: 'Competitor reviews, audience research, communication planning',
       details:
         'We examine how your organisation is currently perceived, benchmark against peers, and build a clear communication roadmap tied to commercial and institutional goals.',
-      image: '/images/research-planning.jpg',
+      image: '/images/research-planning.webp',
     },
     {
       number: '02',
@@ -150,7 +150,7 @@ export const SERVICES_CONTENT = {
       summary: 'Leadership, employees, change, information and policies',
       details:
         'We align leadership messaging, employee briefings, change-management narratives, and internal communication policies so teams understand and act on strategy.',
-      image: '/images/internal-communication.jpg',
+      image: '/images/internal-communication.webp',
     },
     {
       number: '03',
@@ -158,7 +158,7 @@ export const SERVICES_CONTENT = {
       summary: 'Executive profiles, thought leadership, awards and media',
       details:
         'We shape credible executive visibility, authored op-eds, media relations, and award submissions for founders and institutional leaders.',
-      image: '/images/public-relations.jpg',
+      image: '/images/public-relations.webp',
     },
     {
       number: '04',
@@ -166,7 +166,7 @@ export const SERVICES_CONTENT = {
       summary: 'Social management, content, paid campaigns, websites and UX/UI',
       details:
         'We design and manage digital ecosystems—from flagship websites and UX/UI architecture to ongoing social programmes and targeted campaigns.',
-      image: '/images/services-digital.jpg',
+      image: '/images/services-digital.webp',
     },
     {
       number: '05',
@@ -174,7 +174,7 @@ export const SERVICES_CONTENT = {
       summary: 'Brand identity, collaterals, presentations and ongoing design',
       details:
         'We craft cohesive visual identities, executive pitch decks, institutional collaterals, and ongoing creative direction.',
-      image: '/images/brand-creative.jpg',
+      image: '/images/brand-creative.webp',
     },
     {
       number: '06',
@@ -182,7 +182,7 @@ export const SERVICES_CONTENT = {
       summary: 'Event concepts, ghostwriting, reports, award profiles and campaigns',
       details:
         'We conceptualize flagship events, ghostwrite leadership books, and produce annual reports and institutional publications.',
-      image: '/images/events-experience.jpg',
+      image: '/images/events-experience.webp',
     },
   ],
 };
@@ -232,42 +232,42 @@ export const INDUSTRIES_CONTENT = {
     {
       name: 'Higher Education & Schools',
       question: 'How does an institution earn lasting confidence from parents, students, and regulators?',
-      image: '/images/ind-education.jpg',
+      image: '/images/ind-education.webp',
     },
     {
       name: 'Healthcare & Hospitals',
       question: 'What reassures patients and families at moments of critical clinical trust?',
-      image: '/images/ind-healthcare.jpg',
+      image: '/images/ind-healthcare.webp',
     },
     {
       name: 'Real Estate & Urban Infrastructure',
       question: 'How do developers and infrastructure leaders build credibility with homebuyers and public stakeholders?',
-      image: '/images/industry-realestate.jpg',
+      image: '/images/industry-realestate.webp',
     },
     {
       name: 'Enterprise Technology & SaaS',
       question: 'How do complex B2B platforms translate technical capability into commercial demand?',
-      image: '/images/ind-enterprise.jpg',
+      image: '/images/ind-enterprise.webp',
     },
     {
       name: 'Public Institutions & Civic Bodies',
       question: 'How can public-facing initiatives remain accessible to citizens and credible to institutions?',
-      image: '/images/ind-civic.jpg',
+      image: '/images/ind-civic.webp',
     },
     {
       name: 'Mobility & Energy Transition',
       question: 'How do emerging transport and clean-energy ventures win investor and public adoption?',
-      image: '/images/ind-mobility.jpg',
+      image: '/images/ind-mobility.webp',
     },
     {
       name: 'Nonprofits & Social Impact',
       question: 'How do mission-driven organisations sustain donor trust and measurable community engagement?',
-      image: '/images/ind-nonprofit.jpg',
+      image: '/images/ind-nonprofit.webp',
     },
     {
       name: 'Consumer Brands & Retail',
       question: 'How do consumer businesses connect brand promise with everyday customer experience?',
-      image: '/images/ind-retail.jpg',
+      image: '/images/ind-retail.webp',
     },
   ],
 };
@@ -317,7 +317,7 @@ export const WORK_CONTENT: {
         'Leadership narrative',
         'Cross-channel alignment',
       ],
-      image: '/images/work-institutional.jpg',
+      image: '/images/work-institutional.webp',
     },
     {
       number: '02',
@@ -339,7 +339,7 @@ export const WORK_CONTENT: {
         'Short films',
         'Website narrative',
       ],
-      image: '/images/work-documentary.jpg',
+      image: '/images/work-documentary.webp',
     },
     {
       number: '03',
@@ -361,7 +361,7 @@ export const WORK_CONTENT: {
         'Profiles',
         'AV and presentations',
       ],
-      image: '/images/work-mobility.jpg',
+      image: '/images/work-mobility.webp',
     },
     {
       number: '04',
@@ -382,7 +382,7 @@ export const WORK_CONTENT: {
         'Personal brand',
         'Media and event narratives',
       ],
-      image: '/images/work-leadership-book.jpg',
+      image: '/images/work-leadership-book.webp',
     },
   ],
 };

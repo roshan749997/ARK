@@ -1,35 +1,39 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
 import { CHALLENGES_CONTENT } from '../../data/homeContent';
 import { ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
 
 const STAGE_IMAGES = [
-  '/images/research-planning.jpg',
-  '/images/internal-communication.jpg',
-  '/images/approach-04.jpg',
+  '/images/research-planning.webp',
+  '/images/internal-communication.webp',
+  '/images/approach-04.webp',
 ];
 
 export function CommunicationChallenges() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeStage, setActiveStage] = useState(0);
+  const [{ activeStage, direction }, setStageState] = useState({ activeStage: 0, direction: 1 });
+
+  const updateStage = (nextIdx: number) => {
+    setStageState((prev) => ({
+      activeStage: nextIdx,
+      direction: nextIdx >= prev.activeStage ? 1 : -1,
+    }));
+  };
 
   useGSAP(
     () => {
-      const mm = gsapMatch();
-      function gsapMatch() {
-        const cards = sectionRef.current?.querySelectorAll('[data-challenge-stage]');
-        cards?.forEach((el, idx) => {
-          ScrollTrigger.create({
-            trigger: el,
-            start: 'top 55%',
-            end: 'bottom 45%',
-            onEnter: () => setActiveStage(idx),
-            onEnterBack: () => setActiveStage(idx),
-          });
+      const cards = sectionRef.current?.querySelectorAll('[data-challenge-stage]');
+      cards?.forEach((el, idx) => {
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 58%',
+          end: 'bottom 42%',
+          onEnter: () => updateStage(idx),
+          onEnterBack: () => updateStage(idx),
         });
-      }
-      void mm;
+      });
     },
     { scope: sectionRef }
   );
@@ -40,12 +44,12 @@ export function CommunicationChallenges() {
     <section
       id="challenges"
       ref={sectionRef}
-      className="py-20 md:py-32 bg-[#E9E7E1]/60 border-y border-[#191A1A]/10"
+      className="py-16 md:py-24 bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Desktop Sticky Visual Composition */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
               {CHALLENGES_CONTENT.eyebrow}
             </span>
@@ -78,20 +82,13 @@ export function CommunicationChallenges() {
                 </span>
               </div>
 
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#E9E7E1]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={STAGE_IMAGES[activeStage]}
-                    src={STAGE_IMAGES[activeStage]}
-                    alt={currentStage.title}
-                    initial={{ opacity: 0, clipPath: 'inset(0 0 12% 0)', scale: 1.05 }}
-                    animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-                    className="w-full h-full object-cover"
-                  />
-                </AnimatePresence>
-              </div>
+              <DoubleBufferedImage
+                src={STAGE_IMAGES[activeStage]}
+                alt={currentStage.title}
+                direction={direction}
+                preloadSrcs={STAGE_IMAGES}
+                className="aspect-[16/10] rounded-2xl"
+              />
             </div>
           </div>
 
@@ -103,8 +100,10 @@ export function CommunicationChallenges() {
                 <div
                   key={item.number}
                   data-challenge-stage={idx}
-                  className={`py-10 md:py-16 transition-opacity duration-500 ${
-                    isActive ? 'lg:opacity-100' : 'lg:opacity-45'
+                  className={`py-8 md:py-12 lg:pl-6 lg:border-l-2 transition-all duration-400 ${
+                    isActive
+                      ? 'lg:opacity-100 lg:border-[#C70B3E]'
+                      : 'lg:opacity-65 lg:border-transparent'
                   }`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 items-start">

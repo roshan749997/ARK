@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -12,18 +12,35 @@ import { Industries } from './components/sections/Industries';
 import { SelectedWork } from './components/sections/SelectedWork';
 import { ContactCTA } from './components/sections/ContactCTA';
 import { CinematicIntro } from './components/motion/CinematicIntro';
-import { ScopeBuilderDrawer } from './components/ui/ScopeBuilderDrawer';
-import { CaseStudyDrawer } from './components/ui/CaseStudyDrawer';
 import { SERVICE_CATALOGUE, type CaseStudy } from './data/homeContent';
 import { initCoordinatedScroll } from './lib/scrollEngine';
+
+const ScopeBuilderDrawer = lazy(() =>
+  import('./components/ui/ScopeBuilderDrawer').then((m) => ({ default: m.ScopeBuilderDrawer }))
+);
+const CaseStudyDrawer = lazy(() =>
+  import('./components/ui/CaseStudyDrawer').then((m) => ({ default: m.CaseStudyDrawer }))
+);
 
 const SCOPE_IDS_KEY = 'ark_scope_services';
 const SCOPE_CONTEXT_KEY = 'ark_scope_context';
 
 export function App() {
   const [scopeOpen, setScopeOpen] = useState(false);
+  const [scopeMounted, setScopeMounted] = useState(false);
   const [activeCase, setActiveCase] = useState<CaseStudy | null>(null);
+  const [caseMounted, setCaseMounted] = useState(false);
   const [caseBriefTopic, setCaseBriefTopic] = useState('');
+
+  const openScope = () => {
+    setScopeMounted(true);
+    setScopeOpen(true);
+  };
+
+  const openCase = (cs: CaseStudy) => {
+    setCaseMounted(true);
+    setActiveCase(cs);
+  };
 
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
     try {
@@ -93,44 +110,50 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FCFBF8] text-[#191A1A] flex flex-col">
         <CinematicIntro />
-        <Navbar selectedCount={selectedIds.length} onOpenScope={() => setScopeOpen(true)} />
+        <Navbar selectedCount={selectedIds.length} onOpenScope={openScope} />
         <main className="flex-1">
           <Hero />
           <CommunicationChallenges />
           <AboutArk />
           <Approach />
           <Services
-            onOpenScope={() => setScopeOpen(true)}
+            onOpenScope={openScope}
             selectedCount={selectedIds.length}
           />
           <WhyArk />
           <Industries />
-          <SelectedWork onSelectCase={(cs) => setActiveCase(cs)} />
+          <SelectedWork onSelectCase={openCase} />
           <ContactCTA
             selectedServiceNames={selectedServiceNames}
             scopeContext={scopeContext}
             caseBriefTopic={caseBriefTopic}
-            onOpenScope={() => setScopeOpen(true)}
+            onOpenScope={openScope}
           />
         </main>
         <Footer />
 
-        <ScopeBuilderDrawer
-          open={scopeOpen}
-          onClose={() => setScopeOpen(false)}
-          selectedIds={selectedIds}
-          onToggleService={toggleService}
-          onClear={() => setSelectedIds([])}
-          contextNote={scopeContext}
-          onContextChange={setScopeContext}
-          onContinueToContact={handleContinueToContact}
-        />
+        <Suspense fallback={null}>
+          {scopeMounted && (
+            <ScopeBuilderDrawer
+              open={scopeOpen}
+              onClose={() => setScopeOpen(false)}
+              selectedIds={selectedIds}
+              onToggleService={toggleService}
+              onClear={() => setSelectedIds([])}
+              contextNote={scopeContext}
+              onContextChange={setScopeContext}
+              onContinueToContact={handleContinueToContact}
+            />
+          )}
 
-        <CaseStudyDrawer
-          caseStudy={activeCase}
-          onClose={() => setActiveCase(null)}
-          onDiscussBrief={handleDiscussBrief}
-        />
+          {caseMounted && (
+            <CaseStudyDrawer
+              caseStudy={activeCase}
+              onClose={() => setActiveCase(null)}
+              onDiscussBrief={handleDiscussBrief}
+            />
+          )}
+        </Suspense>
       </div>
     </MotionConfig>
   );

@@ -54,8 +54,8 @@ export function AboutArk() {
   );
 
   return (
-    <section id="about" ref={sectionRef} className="py-20 md:py-32 bg-[#FCFBF8]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12 space-y-16 md:space-y-24">
+    <section id="about" ref={sectionRef} className="py-16 md:py-24 bg-[#FCFBF8]">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)] space-y-12 md:space-y-20">
         {/* Magazine-Style Asymmetric Spread with Foreground/Background Depth */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6 md:space-y-8">
@@ -122,7 +122,7 @@ export function AboutArk() {
           <div className="lg:col-span-6 space-y-6">
             <div ref={photoParallaxRef} className="will-change-transform">
               <EditorialImageMask
-                src="/images/about-documentary.jpg"
+                src="/images/about-documentary.webp"
                 alt="Ark strategists reviewing editorial layouts and communication strategy"
                 aspectClass="aspect-[16/10] md:aspect-[4/3]"
                 className="rounded-2xl"

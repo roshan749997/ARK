@@ -2,22 +2,30 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { EASE_EDITORIAL, HairlineDraw, MaskedLineReveal } from '../motion/MotionPrimitives';
+import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
 import { APPROACH_CONTENT } from '../../data/homeContent';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
 
 const STEP_IMAGES = [
-  '/images/approach-01.jpg',
-  '/images/approach-02.jpg',
-  '/images/approach-03.jpg',
-  '/images/approach-04.jpg',
+  '/images/approach-01.webp',
+  '/images/approach-02.webp',
+  '/images/approach-03.webp',
+  '/images/approach-04.webp',
 ];
 
 export function Approach() {
   const sectionRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const [activeStage, setActiveStage] = useState(0);
+  const [{ activeStage, direction }, setStageState] = useState({ activeStage: 0, direction: 1 });
   const [activeMobileStep, setActiveMobileStep] = useState<number>(0);
   const reduced = useReducedMotion();
+
+  const updateStage = (nextIdx: number) => {
+    setStageState((prev) => ({
+      activeStage: nextIdx,
+      direction: nextIdx >= prev.activeStage ? 1 : -1,
+    }));
+  };
 
   useGSAP(
     () => {
@@ -29,10 +37,10 @@ export function Approach() {
         stages?.forEach((el, idx) => {
           ScrollTrigger.create({
             trigger: el,
-            start: 'top 55%',
-            end: 'bottom 45%',
-            onEnter: () => setActiveStage(idx),
-            onEnterBack: () => setActiveStage(idx),
+            start: 'top 58%',
+            end: 'bottom 42%',
+            onEnter: () => updateStage(idx),
+            onEnterBack: () => updateStage(idx),
           });
         });
 
@@ -58,11 +66,11 @@ export function Approach() {
   const currentStep = APPROACH_CONTENT.steps[activeStage] ?? APPROACH_CONTENT.steps[0];
 
   return (
-    <section id="approach" ref={sectionRef} className="py-20 md:py-32 bg-[#191A1A] text-[#FCFBF8]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+    <section id="approach" ref={sectionRef} className="py-16 md:py-24 bg-[#191A1A] text-[#FCFBF8]">
+      <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Desktop Sticky Visual Storytelling Canvas */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
               {APPROACH_CONTENT.eyebrow}
             </span>
@@ -95,20 +103,13 @@ export function Approach() {
                 </span>
               </div>
 
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#FCFBF8]/5">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={STEP_IMAGES[activeStage]}
-                    src={STEP_IMAGES[activeStage]}
-                    alt={currentStep.title}
-                    initial={{ opacity: 0, clipPath: 'inset(0 0 12% 0)', scale: 1.05 }}
-                    animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-                    className="w-full h-full object-cover"
-                  />
-                </AnimatePresence>
-              </div>
+              <DoubleBufferedImage
+                src={STEP_IMAGES[activeStage]}
+                alt={currentStep.title}
+                direction={direction}
+                preloadSrcs={STEP_IMAGES}
+                className="aspect-[16/10] rounded-2xl"
+              />
             </div>
           </div>
 
@@ -184,20 +185,20 @@ export function Approach() {
                   <div
                     key={step.number}
                     data-approach-stage={idx}
-                    className={`py-14 transition-opacity duration-500 ${
-                      isActive ? 'opacity-100' : 'opacity-45'
+                    className={`py-10 transition-opacity duration-400 ${
+                      isActive ? 'opacity-100' : 'opacity-60'
                     }`}
                   >
-                    <div className="flex items-center gap-3 mb-4">
+                    <div className="flex items-center gap-3 mb-3">
                       <span className="font-serif text-3xl text-[#C70B3E]">{step.number}</span>
-                      <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/60 font-medium">
+                      <span className="text-xs uppercase tracking-[0.2em] text-[#FCFBF8]/70 font-medium">
                         / {step.tag}
                       </span>
                     </div>
-                    <h3 className="font-serif text-3xl xl:text-4xl text-[#FCFBF8] mb-3">
+                    <h3 className="font-serif text-3xl xl:text-4xl text-[#FCFBF8] mb-2.5">
                       {step.title}
                     </h3>
-                    <p className="text-base text-[#FCFBF8]/75 leading-relaxed mb-10">
+                    <p className="text-base text-[#FCFBF8]/80 leading-relaxed mb-6">
                       {step.description}
                     </p>
                     {idx < APPROACH_CONTENT.steps.length - 1 && (
