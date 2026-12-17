@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+screenshots/**/*.png
+screenshots/**/*.webm
 
 # Editor directories and files
 .vscode/*
