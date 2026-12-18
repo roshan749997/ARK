@@ -4,7 +4,7 @@ import { EASE_EDITORIAL, MaskedLineReveal } from '../motion/MotionPrimitives';
 import { DoubleBufferedImage } from '../motion/DoubleBufferedImage';
 import { MobileChapterIndicator, MobileScrollProgress } from '../motion/MobileMotion';
 import { CHALLENGES_CONTENT } from '../../data/homeContent';
-import { ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/scrollEngine';
 
 const STAGE_IMAGES = [
   '/images/research-planning.webp',
@@ -25,14 +25,32 @@ export function CommunicationChallenges() {
 
   useGSAP(
     () => {
-      const cards = sectionRef.current?.querySelectorAll('[data-challenge-stage]');
-      cards?.forEach((el, idx) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 58%',
-          end: 'bottom 42%',
-          onEnter: () => updateStage(idx),
-          onEnterBack: () => updateStage(idx),
+      if (!sectionRef.current) return;
+      const mm = gsap.matchMedia();
+
+      mm.add('(max-width: 1023px)', () => {
+        const cards = sectionRef.current?.querySelectorAll('[data-challenge-stage-mobile]');
+        cards?.forEach((el, idx) => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 65%',
+            end: 'bottom 35%',
+            onEnter: () => updateStage(idx),
+            onEnterBack: () => updateStage(idx),
+          });
+        });
+      });
+
+      mm.add('(min-width: 1024px)', () => {
+        const cards = sectionRef.current?.querySelectorAll('[data-challenge-stage]');
+        cards?.forEach((el, idx) => {
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 58%',
+            end: 'bottom 42%',
+            onEnter: () => updateStage(idx),
+            onEnterBack: () => updateStage(idx),
+          });
         });
       });
     },
@@ -48,9 +66,9 @@ export function CommunicationChallenges() {
       className="relative z-20 -mt-5 lg:mt-0 rounded-t-[24px] lg:rounded-none shadow-[0_-12px_32px_rgba(25,26,26,0.1)] lg:shadow-none py-12 md:py-22 bg-[#EFECE7] lg:bg-[#E9E7E1]/65 border-y border-[#191A1A]/10"
     >
       <div className="max-w-[1440px] mx-auto px-[var(--content-gutter)]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {/* Desktop Sticky Visual Composition */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-14 items-start">
+          {/* Left Intro + Desktop Sticky Visual Composition */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4 lg:space-y-5">
             <span className="text-xs uppercase tracking-[0.22em] text-[#C70B3E] font-medium block">
               {CHALLENGES_CONTENT.eyebrow}
             </span>
@@ -62,23 +80,6 @@ export function CommunicationChallenges() {
             <p className="text-base md:text-lg text-[#6C6C68] leading-relaxed max-w-md">
               {CHALLENGES_CONTENT.subheadline}
             </p>
-
-            {/* Mobile Scroll-Linked Sticky Stage (Chapter Indicator + Progress + DoubleBufferedImage) */}
-            <div className="lg:hidden [@media(min-height:520px)]:sticky [@media(min-height:520px)]:top-[74px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2">
-              <MobileChapterIndicator
-                number={currentStage.number}
-                tag={currentStage.tag}
-                direction={direction}
-              />
-              <MobileScrollProgress targetRef={sectionRef} />
-              <DoubleBufferedImage
-                src={STAGE_IMAGES[activeStage]}
-                alt={currentStage.title}
-                direction={direction}
-                preloadSrcs={STAGE_IMAGES}
-                className="h-[155px] sm:h-[210px] rounded-xl"
-              />
-            </div>
 
             {/* Desktop Stage Visual Preview + Animated Index */}
             <div className="hidden lg:block pt-4 space-y-4">
@@ -110,8 +111,54 @@ export function CommunicationChallenges() {
             </div>
           </div>
 
-          {/* Right Scroll Chapters (Desktop progressive emphasis + Mobile natural vertical chapters) */}
-          <div className="lg:col-span-7 divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
+          {/* Mobile Unified Sticky Visual Stage + Chapters (sticks for ALL 3 chapters) */}
+          <div className="lg:hidden space-y-2">
+            <div className="[@media(min-height:520px)]:sticky [@media(min-height:520px)]:top-[70px] z-20 bg-[#EFECE7]/95 backdrop-blur-sm py-2.5 -mx-5 px-5 border-b border-[#191A1A]/10 space-y-2">
+              <MobileChapterIndicator
+                number={currentStage.number}
+                tag={currentStage.tag}
+                direction={direction}
+              />
+              <MobileScrollProgress targetRef={sectionRef} />
+              <DoubleBufferedImage
+                src={STAGE_IMAGES[activeStage]}
+                alt={currentStage.title}
+                direction={direction}
+                preloadSrcs={STAGE_IMAGES}
+                className="h-[155px] sm:h-[210px] rounded-xl"
+              />
+            </div>
+
+            <div className="divide-y divide-[#191A1A]/15 border-b border-[#191A1A]/15">
+              {CHALLENGES_CONTENT.items.map((item, idx) => {
+                const isActive = idx === activeStage;
+                return (
+                  <div
+                    key={item.number}
+                    data-challenge-stage-mobile={idx}
+                    onClick={() => updateStage(idx)}
+                    className={`py-5 pl-4 border-l-2 transition-all duration-300 ${
+                      isActive ? 'opacity-100 border-[#C70B3E]' : 'opacity-65 border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 mb-1.5">
+                      <span className="font-serif text-2xl text-[#C70B3E]">{item.number}</span>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#6C6C68] font-medium">
+                        / {item.tag}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-2xl text-[#191A1A] leading-snug mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#6C6C68] leading-relaxed">{item.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Desktop Right Scroll Chapters */}
+          <div className="hidden lg:block lg:col-span-7 divide-y divide-[#191A1A]/15 border-y border-[#191A1A]/15">
             {CHALLENGES_CONTENT.items.map((item, idx) => {
               const isActive = idx === activeStage;
               return (
