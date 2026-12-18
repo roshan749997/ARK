@@ -93,7 +93,7 @@ export function DoubleBufferedImage({
     };
 
     if (loader.complete && loader.naturalWidth > 0) {
-      handleReady();
+      commitIncoming();
     } else {
       loader.onload = handleReady;
       loader.onerror = () => {
@@ -134,7 +134,7 @@ export function DoubleBufferedImage({
           decoding="async"
           initial={{ clipPath: initialClip, scale: 1.03 }}
           animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-          transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
+          transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
           onAnimationComplete={() => {
             // Only promote if this incoming frame is still the latest requested src
             if (incomingFrame.src === src) {

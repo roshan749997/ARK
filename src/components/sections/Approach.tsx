@@ -38,8 +38,8 @@ export function Approach() {
       stages.forEach((el, idx) => {
         ScrollTrigger.create({
           trigger: el,
-          start: 'top 65%',
-          end: 'bottom 35%',
+          start: window.innerWidth < 1024 ? 'top 78%' : 'top 62%',
+          end: window.innerWidth < 1024 ? 'bottom 45%' : 'bottom 38%',
           onEnter: () => updateStage(idx),
           onEnterBack: () => updateStage(idx),
         });

@@ -33,8 +33,8 @@ export function CommunicationChallenges() {
         cards?.forEach((el, idx) => {
           ScrollTrigger.create({
             trigger: el,
-            start: 'top 65%',
-            end: 'bottom 35%',
+            start: 'top 78%',
+            end: 'bottom 45%',
             onEnter: () => updateStage(idx),
             onEnterBack: () => updateStage(idx),
           });
